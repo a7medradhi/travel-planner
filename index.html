@@ -1,123 +1,190 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Couple's Travel Planner</title>
 <meta name="theme-color" content="#0b1f4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Travel Planner">
+<meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a money tool two people share
-   IDEA a bank's savings-goal statement: verdict, balance climbing toward a target line
-   PICTURE the savings forecast for the chosen trip, scenarios vs the required line, departure marked
-   COLOUR white ground, oxford blue band, magenta for the result, green/amber/red statuses
+/* VOICE everyday money tool for a couple planning one trip from several
+   IDEA a boarding pass: each proposal is a ticket, its stub carries the price and the verdict
+   PICTURE the route of stops on each trip, and the savings line climbing to the required line
+   COLOUR white ground, oxford navy band, magenta for the answer, green/amber/red status
    TYPE Red Hat Display + Red Hat Text
-   LAYOUT laptop: blue band with title, trip picker and tabs; verdict + 4 figures; chart full width. phone: stacked, same order */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1020);--ink:light-dark(#0e1726,#e7ebf4);--mut:light-dark(#5a6478,#9aa4b8);--line:light-dark(#dfe3ea,#252d42);--panel:light-dark(#f4f6fa,#121a2e);--band:light-dark(#0b1f4b,#070f26);--bandmut:#aab8d8;--acc:light-dark(#e0115f,#ff4f8b);--c1:light-dark(#2448a8,#7b9cff);--c3:light-dark(#0f8a7e,#3ccfbf);--ok:light-dark(#0f7a43,#4ade80);--okbg:light-dark(#dcf5e6,#0f2e1e);--warn:light-dark(#a15c07,#fbbf24);--warnbg:light-dark(#fdf0d5,#33260a);--bad:light-dark(#c01c28,#f87171);--badbg:light-dark(#fde2e2,#3a1414);--inp:light-dark(#fffdf3,#141c31)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+   LAYOUT laptop: navy header with nav, content to 1180px. phone: header, content, bottom tab bar */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0e1726;--mut:#5b6579;--line:#e2e6ee;--card:#ffffff;--soft:#f3f5f9;--navy:#0b1f4b;--navy2:#16306e;--acc:#d4105a;--pri:#1c4fd6;--ok:#0e7a42;--okbg:#dff5e8;--warn:#9a5a05;--warnbg:#fdf1d8;--bad:#bf1b27;--badbg:#fde3e3;--inp:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a0f1d;--ink:#e8ecf5;--mut:#98a2b6;--line:#232b40;--card:#111a2e;--soft:#0f1628;--acc:#ff5b93;--pri:#7c9dff;--ok:#4ade80;--okbg:#0f2d1d;--warn:#fbbf24;--warnbg:#33260b;--bad:#f87171;--badbg:#3a1414;--inp:#0d1528}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a0f1d;--ink:#e8ecf5;--mut:#98a2b6;--line:#232b40;--card:#111a2e;--soft:#0f1628;--acc:#ff5b93;--pri:#7c9dff;--ok:#4ade80;--okbg:#0f2d1d;--warn:#fbbf24;--warnbg:#33260b;--bad:#f87171;--badbg:#3a1414;--inp:#0d1528}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;margin:0}
-h1,h2,h3,.big{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08}
-h2{font-size:22px;margin:0 0 4px}h3{font-size:17px;margin:0 0 8px}
-.wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.in{max-width:1240px;margin:0 auto}
-header{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
-.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-header h1{font-size:clamp(28px,4vw,40px);margin:0}
-header .sub{color:var(--bandmut);font-size:13px;margin-top:4px}
-.pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pick label{color:var(--bandmut);font-size:13px}
-.pick select{background:#13295e;color:#fff;border:1px solid #3a4f86;border-radius:8px;padding:9px 10px;font:600 15px "Red Hat Text";max-width:72vw}
-nav{display:flex;gap:2px;overflow-x:auto;margin-top:18px;scrollbar-width:none}
-nav a{color:var(--bandmut);text-decoration:none;padding:11px 14px;border-radius:8px 8px 0 0;font-weight:500;white-space:nowrap}
-nav a:hover{color:#fff}
-nav a.on{background:var(--bg);color:var(--ink);font-weight:700}
-main{padding-block:24px 64px}
-.note{font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:22px}h3{font-size:17px}
+a{color:inherit}
+.g{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+header{background:var(--navy);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:12px;margin-top:calc(-1*env(safe-area-inset-top,0px))}
+.hd{display:flex;align-items:center;gap:16px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.brand b{font:800 19px "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em}
+.brand svg{flex:none}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.navd{display:flex;gap:2px}
+.navd a,.navm a{text-decoration:none;color:#b8c4e2;font-weight:600;font-size:15px;padding:8px 12px;border-radius:8px}
+.navd a.on{background:var(--navy2);color:#fff}
+.hbtn{background:var(--navy2);color:#fff;border:1px solid #2f4a8c;border-radius:99px;padding:8px 14px;font:600 14px "Red Hat Text",system-ui,sans-serif;cursor:pointer;min-height:38px;white-space:nowrap}
+.navm{display:none}
+main{padding-top:22px;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+@media(max-width:760px){.navd{display:none}.navm{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}.navm a{color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:4px 0}.navm a.on{color:var(--pri)}.navm svg{width:22px;height:22px}main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+.mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Red Hat Text",system-ui,sans-serif;padding:10px 16px;min-height:44px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn.ghost{border-style:dashed;color:var(--pri);width:100%}
+.btn.dang{color:var(--bad)}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
-.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}
-.verdict{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:20px 32px;align-items:end;margin-bottom:18px}
-.verdict .big{font-size:clamp(26px,3.4vw,40px);margin:8px 0 6px;font-weight:800}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px}
-.fig4{border-top:3px solid var(--line);padding-top:8px}
-.fig4 b{display:block;font:800 clamp(20px,2.2vw,26px) "Red Hat Display";letter-spacing:-.02em;white-space:nowrap}
-.fig4 span{font-size:13px;color:var(--mut)}
-.fig4.hl{border-color:var(--acc)}.fig4.hl b{color:var(--acc)}
-.fig{position:relative;min-height:340px}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-svg text{font:13px "Red Hat Text";fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:6px 0}
-.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.kpi{background:var(--bg);padding:12px 14px}
-.kpi span{font-size:13px;color:var(--mut);display:block}
-.kpi b{font:700 19px "Red Hat Display";letter-spacing:-.01em;display:block;overflow-wrap:anywhere}
-section{margin-top:32px}
-.sechd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:10px}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th{background:var(--band);color:#fff;font-weight:600;text-align:left;padding:8px 8px;font-size:13px;white-space:nowrap;position:sticky;top:0}
-th.c{background:#2c3e6b}
-td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:middle}
-td.calc{background:var(--panel);white-space:nowrap;font-variant-numeric:tabular-nums}
-td.num,th.num{text-align:right}
-tr.hl td{background:color-mix(in srgb,var(--c1) 12%,var(--bg))}
-input,select,textarea{font:16px "Red Hat Text";color:var(--ink);background:var(--inp);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
-td input,td select{font-size:14px;padding:5px 6px}
-input:focus,select:focus{outline:2px solid var(--c1);outline-offset:0}
-input:disabled,select:disabled{background:transparent;border-color:transparent;color:var(--ink);opacity:1}
-button{font:600 14px "Red Hat Text";border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 14px;cursor:pointer;min-height:40px}
-button:hover{border-color:var(--c1)}
-button.pri{background:var(--c1);color:#fff;border-color:var(--c1)}
-button.del{min-height:30px;padding:4px 8px;font-size:13px;color:var(--mut)}
-button.del.arm{background:var(--bad);color:#fff;border-color:var(--bad)}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px 20px}
-.form label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
-.rows .r{display:grid;grid-template-columns:minmax(6em,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
-.rows .bar{height:14px;background:var(--c1);border-radius:3px}
-.rows .r.hl .bar{background:var(--acc)}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}.neu{background:var(--soft);color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.soft{background:var(--soft);border-radius:14px;padding:14px}
+section{margin-top:28px}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:14px}
+.fig b{display:block;font:800 clamp(20px,2.4vw,26px) "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.fig span{font-size:13px;color:var(--mut)}
+.fig.hl b{color:var(--acc)}
+.prog{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog i{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.prog i.full{background:var(--ok)}
+/* boarding pass */
+.passes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) 170px;background:var(--card);border:1px solid var(--line);border-radius:18px;text-decoration:none;color:inherit;position:relative;overflow:hidden;transition:border-color .15s}
+.pass:hover{border-color:var(--pri)}
+.pass .main{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.pass .stub{border-left:2px dashed var(--line);padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:var(--soft)}
+.pass::before,.pass::after{content:"";position:absolute;right:161px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.pass::before{top:-10px}.pass::after{bottom:-10px}
+.pass .code{font:700 13px "Red Hat Text",system-ui,sans-serif;color:var(--mut);letter-spacing:.02em}
+.pass h3{font-size:20px}
+.pass .amt{font:800 24px "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.pass.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.route{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:14px}
+.route .c{font-weight:700}
+.route .arr{color:var(--mut)}
+.route .ci{color:var(--mut)}
+.newpass{display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:18px;min-height:150px;color:var(--pri);font-weight:700;cursor:pointer;background:none;font-size:16px;font-family:inherit}
+@media(max-width:520px){.pass{grid-template-columns:minmax(0,1fr)}.pass .stub{border-left:0;border-top:2px dashed var(--line);flex-direction:row;align-items:center;flex-wrap:wrap}.pass::before,.pass::after{display:none}}
+/* trip page */
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px;margin-bottom:10px}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px 28px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.verdict{border-radius:16px;padding:18px;border:1px solid var(--line)}
+.verdict .big{font:800 22px "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;margin:8px 0 4px}
+.stops{position:relative}
+.ctry{border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden;background:var(--card)}
+.ctry-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:var(--soft);text-decoration:none;color:inherit}
+.ctry-h b{font:800 18px "Red Hat Display",system-ui,sans-serif}
+.stop{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 16px;text-decoration:none;color:inherit;border-top:1px solid var(--line);position:relative}
+.stop:hover{background:var(--soft)}
+.dot{width:14px;height:14px;border-radius:50%;border:3px solid var(--pri);background:var(--card);justify-self:center;position:relative;z-index:1}
+.stop .ln{position:absolute;left:29px;top:0;bottom:0;width:2px;background:var(--line)}
+.stop:first-of-type .ln{top:50%}.stop.last .ln{bottom:50%}
+.stop b{font-size:16px}
+.amt{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.catbar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--soft);margin-top:6px;max-width:260px}
+.catbar i{display:block;height:100%}
+.items{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.item{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);cursor:default}
+.item:first-child{border-top:0}
+.item.ed{cursor:pointer}.item.ed:hover{background:var(--soft)}
+.cdot{width:12px;height:12px;border-radius:4px}
+.item .sub{font-size:13px;color:var(--mut)}
+.empty{padding:16px;color:var(--mut);font-size:14px;text-align:center}
+.grp{font:700 13px "Red Hat Text",system-ui,sans-serif;color:var(--mut);padding:10px 14px 4px;background:var(--soft);border-top:1px solid var(--line)}
+.grp:first-child{border-top:0}
+.rows .r{display:grid;grid-template-columns:minmax(6.5em,10em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.rows .bar{height:12px;border-radius:3px;background:var(--pri)}
 .rows .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rows .v{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}
-.qa{display:grid;grid-template-columns:minmax(0,18em) minmax(0,1fr);gap:0}
-.qa>div{padding:9px 0;border-top:1px solid var(--line)}
-.qa>div:nth-child(odd){font-weight:700;padding-right:16px}
-.ro{background:var(--warnbg);color:var(--warn);padding:10px 14px;border-radius:10px;margin-bottom:16px;font-size:14px}
-.empty{text-align:center;padding:48px 16px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.toolbar select{width:auto}
-.guide p{max-width:70ch}
-@media(max-width:820px){.verdict,.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.qa{grid-template-columns:minmax(0,1fr)}.qa>div:nth-child(odd){padding-bottom:0}.qa>div:nth-child(even){border-top:0;padding-top:2px}}
-@media(max-width:600px){.fig{min-height:280px}nav a{padding:10px 10px}}
+.rows .r.hl .bar{background:var(--acc)}
+.fig2{position:relative;min-height:300px}
+.fig2>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px "Red Hat Text",system-ui,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:4px 0 8px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.slider{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-bottom:14px}
+.slider label{font-size:14px;font-weight:600}
+.slider output{font:700 15px "Red Hat Text",system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--pri);height:28px}
+.qa{display:grid;gap:0}
+.qa>div{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 16px}
+.qa>div b{font-size:14px}
+@media(max-width:620px){.qa>div{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--soft);text-align:left;padding:10px;font-size:13px;color:var(--mut);white-space:nowrap}
+td{padding:10px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.n,th.n{text-align:right}
+tr.me td{background:color-mix(in srgb,var(--pri) 9%,var(--card))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 12px;font:600 14px "Red Hat Text",system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--ink);font:600 14px "Red Hat Text",system-ui,sans-serif;padding:9px 14px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.banner{border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+#sheet .scrim{position:absolute;inset:0;background:rgba(5,10,25,.5)}
+#sheet .panel{position:relative;background:var(--card);width:min(560px,100%);max-height:92svh;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(18px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){#sheet{align-items:center}#sheet .panel{border-radius:20px}}
+.fld{margin-bottom:14px}
+.fld>label,.fld>.lab{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.fld .hint{font-size:13px;color:var(--mut);margin-top:4px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
+input,select,textarea{font:16px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:0;border-color:transparent}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.preview{font:700 18px "Red Hat Display",system-ui,sans-serif;color:var(--acc)}
+.tbl-in input{min-height:38px;padding:6px 8px;font-size:15px}
+.help p{max-width:68ch}
 </style></head><body>
-<header class="wrap"><div class="in">
- <div class="top">
-  <div><h1>Couple's Travel Planner</h1><div class="sub" id="sub">Shared plan · amounts in BHD</div></div>
-  <div class="pick"><label for="tripSel">Trip</label><select id="tripSel"></select><span id="hdrStatus"></span><button id="authBtn" style="background:#13295e;color:#fff;border-color:#3a4f86">Sign in to edit</button></div>
- </div>
- <nav id="nav"></nav>
+<header class="g"><div class="in hd">
+ <a class="brand" href="#home"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#d4105a"/><path d="M7 18.5 23 11l-3.6 9-3.4-3.2-3.2 4.2-.5-4.9z" fill="#fff"/></svg><b>Travel Planner</b></a>
+ <nav class="navd" id="navd"></nav>
+ <div class="hdr-r"><button class="hbtn" id="authBtn">Sign in to edit</button></div>
 </div></header>
-<main class="wrap"><div class="in" id="view"><p class="note">Loading the shared plan…</p></div></main>
+<main class="g"><div class="in" id="view"><p class="mut">Loading your plan…</p></div></main>
+<nav class="navm" id="navm"></nav>
+<div id="sheet" hidden></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-</body></html>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-</body></html>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-</body></html>
 <script>
 {
 const firebaseConfig={apiKey:"AIzaSyD-QN3jHaAKUPSNdVDB9xUcWwkotRmdRII",authDomain:"travel-planner-508f7.firebaseapp.com",projectId:"travel-planner-508f7",storageBucket:"travel-planner-508f7.firebasestorage.app",messagingSenderId:"1006067055013",appId:"1:1006067055013:web:cf0c0391f2aeb68310504c"};
 const CATS=['International flights','Domestic flights','Transportations','Hotels','Activities','Food','Visa','Telecommunications','Shopping','Extra luggage','Emergencies','Medical insurance'];
+const CCOL={'International flights':'#1c4fd6','Domestic flights':'#5b8def','Transportations':'#0f8a7e','Hotels':'#d4105a','Activities':'#e8790c','Food':'#c79a00','Visa':'#7a4fd1','Telecommunications':'#3b9fd1','Shopping':'#c2418f','Extra luggage':'#6b7a90','Emergencies':'#bf1b27','Medical insurance':'#2e8b57'};
 const DUR=new Set(['Transportations','Hotels','Activities','Food']);
+const ORDER={trip:['International flights','Medical insurance','Emergencies','Extra luggage','Telecommunications','Shopping','Domestic flights','Transportations','Visa','Hotels','Food','Activities'],
+ country:['Visa','Domestic flights','Transportations','Telecommunications','Shopping','Hotels','Food','Activities','International flights','Extra luggage','Emergencies','Medical insurance'],
+ city:['Hotels','Food','Transportations','Activities','Shopping','Telecommunications','Domestic flights','Visa','Extra luggage','Emergencies','Medical insurance','International flights']};
 const STATUSES=['Planning','Shortlisted','Selected','Rejected'];
 const PREFS=['Proportional to current contributions','Equal split','Partner 1 only','Partner 2 only','Custom %'];
 const COLL=['trips','countries','cities','lines','txns','allocs','holidays','scenarios','currencies'];
-const TABS=[['dashboard','Dashboard'],['trips','Trip Portfolio'],['budget','Budget Builder'],['savings','Savings'],['afford','Affordability'],['whatif','What-if'],['settings','Settings'],['guide','Guide']];
 const DEF={p1Name:'Partner 1',p2Name:'Partner 2',travellers:2,asOf:'',p1Day:1,p2Day:1,allowOnDep:'No',emergPct:5,defBuffer:0,alloc:PREFS[0],customP1:50,openDate:'',openP1:'',openP2:'',p1Monthly:'',p2Monthly:''};
 const st={settings:{},settingsExists:false};COLL.forEach(c=>st[c]=[]);
-let db=null,canW=false,me=null,seeded=false,loaded=new Set(),tab='dashboard',sortBy='total',filt='Exclude Rejected',pending=false,figs={},ro=null,errMsg='';
-let pl={},selLocal='';
-try{pl=JSON.parse(localStorage.getItem('tp_pl')||'{}');selLocal=localStorage.getItem('tp_sel')||''}catch(e){}
+let fs=null,canW=false,me=null,seeded=false,loaded=new Set(),errMsg='',slow=false,pending=false,figs={},ro=null;
+let sortBy='total',filt='Exclude Rejected',pl={};
+try{pl=JSON.parse(localStorage.getItem('tp_pl')||'{}')}catch(e){}
 const savePl=()=>{try{localStorage.setItem('tp_pl',JSON.stringify(pl))}catch(e){}};
 
 /* ---------- helpers ---------- */
@@ -126,9 +193,11 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const has=v=>v!==undefined&&v!==null&&v!=='';
 const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
 const B=v=>v==null||typeof v!=='number'||!isFinite(v)?'–':v.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});
-const B0=v=>Math.round(v).toLocaleString('en-US');
+const B0=v=>Math.round(v||0).toLocaleString('en-US');
+const N2=v=>(+v||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const pd=s=>{if(!s)return null;const[y,m,d]=String(s).split('-').map(Number);return y&&m&&d?new Date(y,m-1,d):null};
-const fd=d=>d?d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'–';
+const fd=d=>d?d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'–';
+const fds=d=>d?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'–';
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const mon=(a,b)=>(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();
 const edate=(d,k)=>{const y=d.getFullYear(),m=d.getMonth()+k,last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(d.getDate(),last))};
@@ -137,44 +206,42 @@ const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth()
 const ceil3=x=>Math.ceil(x*1000-1e-7)/1000;
 const S=()=>({...DEF,...st.settings});
 const PN=k=>esc(S()[k==='p1'?'p1Name':'p2Name']||(k==='p1'?'Partner 1':'Partner 2'));
-const cls=s=>!s?'':s.startsWith('Affordable')||s==='OK'?'ok':/Shortfall|Missing|Unknown|Duplicate|exceed/.test(s)?'bad':'warn';
-const pill=s=>s?`<span class="pill ${cls(s)}">${esc(s)}</span>`:'';
+const clsOf=s=>!s?'neu':s.startsWith('Affordable')?'ok':/Shortfall/.test(s)?'bad':/No budget/.test(s)?'neu':'warn';
+const pill=s=>s?`<span class="pill ${clsOf(s)}">${esc(s)}</span>`:'';
 const byId=(c,id)=>st[c].find(r=>r.id===id);
 const ord=a=>a.slice().sort((x,y)=>n(x.o)-n(y.o));
+const nightsOf=ci=>{const a=pd(ci?.arr),d=pd(ci?.dep);return a&&d&&d>=a?Math.round((d-a)/864e5):null};
 
 /* ---------- engine ---------- */
 const asOf=()=>pd(S().asOf)||today();
 function firstDate(day){day=parseInt(day);if(!day)return null;const a=asOf();return a.getDate()<day?new Date(a.getFullYear(),a.getMonth(),day):new Date(a.getFullYear(),a.getMonth()+1,day)}
 function cnt(dep,day){const f=firstDate(day);if(!dep||!f)return 0;const d=parseInt(day);return Math.max(0,mon(f,dep)+((dep.getDate()>d||(S().allowOnDep==='Yes'&&dep.getDate()===d))?1:0))}
-function rate(code){if(code==='BHD')return 1;const c=st.currencies.find(x=>(x.code||'').toUpperCase()===String(code||'').toUpperCase());return c&&n(c.rate)>0?n(c.rate):null}
-function curStatus(c){if(!c.code)return 'Code missing';if(st.currencies.filter(x=>x.code===c.code).length>1)return 'Duplicate code';return n(c.rate)>0||c.code==='BHD'?'OK':'Missing rate'}
-function cityCcy(ci){if(!ci)return '';if(ci.ccy)return ci.ccy;const co=byId('countries',ci.country);return co?.ccy||''}
+function rate(code){if(!code)return null;if(code==='BHD')return 1;const c=st.currencies.find(x=>(x.code||'').toUpperCase()===String(code).toUpperCase());return c&&n(c.rate)>0?n(c.rate):null}
+const ccyOf=ci=>ci?(ci.ccy||byId('countries',ci.country)?.ccy||''):'';
 function line(l){
  const ci=l.city?byId('cities',l.city):null;const co=ci?byId('countries',ci.country):(l.country?byId('countries',l.country):null);
  const lvl=ci?'City':co?'Country':'Trip';
- const ccy=l.ccy||(ci?cityCcy(ci):co?co.ccy:'')||'BHD';
- const r=rate(ccy);const orig=has(l.qty)&&has(l.unit)?n(l.qty)*n(l.unit):n(l.total);
- let chk='OK';
- if(l.city&&!ci)chk='Unknown city';else if(l.country&&!co)chk='Unknown country';else if(co&&co.trip!==l.trip)chk='Country not in this trip';else if(!l.cat)chk='Category missing';else if(!r)chk='Missing rate';else if(orig===0)chk='Amount is zero';
- return{lvl,ccy,r,orig,bhd:r?orig*r:0,co:co?.id||'',ci:ci?.id||'',chk};
+ const ccy=l.ccy||(ci?ccyOf(ci):co?co.ccy:'')||'BHD';
+ const r=rate(ccy);const isUnit=has(l.qty)&&has(l.unit);const orig=isUnit?n(l.qty)*n(l.unit):n(l.total);
+ let chk='OK';if(l.city&&!ci)chk='City removed';else if(l.country&&!co)chk='Country removed';else if(!l.cat)chk='Category missing';else if(!r)chk='Missing rate for '+ccy;
+ return{lvl,ccy,r,orig,isUnit,bhd:r?orig*r:0,co:co?.id||'',ci:ci?.id||'',chk};
 }
 const tripLines=id=>st.lines.filter(l=>l.trip===id).map(l=>({...l,...line(l),raw:l}));
 const hol=name=>st.holidays.find(h=>h.name&&h.name===name);
+const tripCountries=t=>{const cs=st.countries.filter(c=>c.trip===t.id);const first=c=>Math.min(...st.cities.filter(ci=>ci.country===c.id).map(ci=>+pd(ci.arr)||9e15),9e15);return cs.sort((a,b)=>first(a)-first(b)||n(a.o)-n(b.o))};
+const countryCities=co=>st.cities.filter(ci=>ci.country===co.id).sort((a,b)=>(+pd(a.arr)||9e15)-(+pd(b.arr)||9e15)||n(a.o)-n(b.o));
+const tripCities=t=>tripCountries(t).flatMap(countryCities);
+function tripDep(t){return pd(t.dep)||pd(hol(t.window)?.start)||(()=>{const d=tripCities(t).map(c=>pd(c.arr)).filter(Boolean);return d.length?new Date(Math.min(...d)):null})()}
+function tripRet(t){return pd(t.ret)||pd(hol(t.window)?.end)||(()=>{const d=tripCities(t).map(c=>pd(c.dep)).filter(Boolean);return d.length?new Date(Math.max(...d)):null})()}
 function share(pref,custom,p1m,p2m){return pref==='Partner 1 only'?1:pref==='Partner 2 only'?0:pref==='Equal split'?.5:pref==='Custom %'?n(custom)/100:(p1m+p2m===0?.5:p1m/(p1m+p2m))}
+function txOk(t,od,a){if(!t.date||!t.who||!t.type||!(n(t.amt)>0))return false;const d=pd(t.date);if(od&&d<od)return false;if(d>a)return false;return true}
 function sav(){
- const s=S(),a=asOf(),od=pd(s.openDate);let p1=0,p2=0,w=0,ex=0;
- const rows=st.txns.map(t=>{const c=txCheck(t,od,a);if(c==='OK'){const v=n(t.amt);if(t.type==='Withdrawal')w+=v;else if(t.who==='p2')p2+=v;else p1+=v}else if(c)ex++;return c});
+ const s=S(),a=asOf(),od=pd(s.openDate);let p1=0,p2=0,w=0;
+ st.txns.forEach(t=>{if(!txOk(t,od,a))return;const v=n(t.amt);if(t.type==='Withdrawal')w+=v;else if(t.who==='p2')p2+=v;else p1+=v});
  const open=n(s.openP1)+n(s.openP2),cur=open+p1+p2-w;
  const alloc=st.allocs.filter(x=>byId('trips',x.trip)&&n(x.amt)>0).reduce((t,x)=>t+n(x.amt),0);
- return{p1,p2,w,ex,open,cur,alloc,unalloc:cur-alloc,od,rows};
+ return{p1,p2,w,open,cur,alloc,unalloc:cur-alloc,od};
 }
-function txCheck(t,od,a){
- if(!has(t.amt)&&!t.desc)return '';
- if(!t.date)return 'Date missing';if(!t.who)return 'Contributor missing';if(!t.type)return 'Type missing';if(!(n(t.amt)>0))return 'Amount must be > 0';
- const d=pd(t.date);if(od&&d<od)return 'Before opening date';if(d>a)return 'Future-dated';if(t.trip&&!byId('trips',t.trip))return 'Unknown trip';return 'OK';
-}
-function tripDep(t){return pd(t.dep)||pd(hol(t.window)?.start)}
-function tripRet(t){return pd(t.ret)||pd(hol(t.window)?.end)}
 function calc(t,o={}){
  const s=S(),sv=o.sv||sav(),ls=tripLines(t.id);
  const cat={};CATS.forEach(c=>cat[c]=0);let budget=0,issues=0;
@@ -186,394 +253,482 @@ function calc(t,o={}){
  const req=budget+buffer;
  const avail=has(o.avail)?n(o.avail):sv.unalloc+st.allocs.filter(x=>x.trip===t.id).reduce((a,x)=>a+n(x.amt),0);
  const p1m=has(o.p1m)?n(o.p1m):n(s.p1Monthly),p2m=has(o.p2m)?n(o.p2m):n(s.p2Monthly);
- const c1=cnt(dep,s.p1Day),c2=cnt(dep,s.p2Day);
- const once=n(o.once);
+ const c1=cnt(dep,s.p1Day),c2=cnt(dep,s.p2Day),once=n(o.once);
  const proj=dep?avail+once+p1m*c1+p2m*c2:null;
  const surplus=proj==null?null:proj-req,gap=surplus==null?null:Math.max(0,-surplus);
  const sh=share(o.pref||s.alloc,has(o.custom)?o.custom:s.customP1,p1m,p2m);
  const den=sh*c1+(1-sh)*c2;
  const addM=gap==null?null:gap===0?0:den===0?'n/a':ceil3(gap/den);
  const add1=typeof addM==='number'?Math.round(addM*sh*1000)/1000:null,add2=typeof addM==='number'?addM-add1:null;
- const f1=firstDate(s.p1Day),f2=firstDate(s.p2Day);
- const eff=(f1?p1m:0)+(f2?p2m:0);
+ const f1=firstDate(s.p1Day),f2=firstDate(s.p2Day),eff=(f1?p1m:0)+(f2?p2m:0);
  const fr=p1m>0&&f1?(p2m>0&&f2?(f1>f2?f1:f2):f1):(p2m>0&&f2?f2:null);
  const earliest=budget===0?null:req-avail-once<=0?asOf():eff<=0||!fr?'Not at this plan':edate(fr,Math.ceil((req-avail-once)/eff)-1);
  let status;
- if(budget===0)status='No budget yet';else if(!dep)status='Departure date missing';else if(ret&&ret<dep)status='Check dates: return before departure';else if(dep<=asOf())status='Departure date has passed';else if(issues>0)status='Check budget: lines with issues';else if(gap===0)status='Affordable';else status=typeof addM==='number'?'Shortfall - increase monthly savings':'Shortfall - one-time top-up needed';
- return{t,ls,cat,budget,issues,dep,ret,days,trav,pp:trav?budget/trav:null,pday:days?budget/days:null,buffer,req,avail,p1m,p2m,c1,c2,once,proj,surplus,gap,sh,addM,add1,add2,earliest,status,
-  countries:st.countries.filter(c=>c.trip===t.id).length,cities:st.cities.filter(ci=>byId('countries',ci.country)?.trip===t.id).length};
+ if(budget===0)status='No budget yet';else if(!dep)status='Departure date missing';else if(ret&&ret<dep)status='Return is before departure';else if(dep<=asOf())status='Departure date has passed';else if(issues>0)status='Check budget';else if(gap===0)status='Affordable';else status=typeof addM==='number'?'Shortfall':'Shortfall: top-up needed';
+ return{t,ls,cat,budget,issues,dep,ret,days,trav,pp:trav?budget/trav:null,pday:days?budget/days:null,buffer,req,avail,p1m,p2m,c1,c2,once,proj,surplus,gap,sh,addM,add1,add2,earliest,status,countries:tripCountries(t).length,cities:tripCities(t).length};
 }
 const trips=()=>st.trips.slice().sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),undefined,{numeric:true}));
-function selTrip(){const ts=trips();return ts.find(t=>t.id===selLocal)||ts.find(t=>t.status==='Selected')||ts[0]||null}
 function planOf(t){
- const o=pl[t.id]||{},s=S(),h=hol(o.win);
- const dep=pd(o.dep)||(h?pd(h.start):null)||tripDep(t),ret=pd(o.ret)||(h?pd(h.end):null)||tripRet(t);
- const base={dep,ret,avail:o.avail,p1m:o.p1m,p2m:o.p2m,buffer:o.buffer,pref:o.pref,custom:o.custom};
- const s1=calc(t,base);
- const s2=calc(t,{...base,p1m:has(o.s2p1)?o.s2p1:(typeof s1.add1==='number'?s1.p1m+s1.add1:s1.p1m),p2m:has(o.s2p2)?o.s2p2:(typeof s1.add2==='number'?s1.p2m+s1.add2:s1.p2m)});
- const s3=calc(t,{...base,once:n(o.one1)+n(o.one2)});
- return{o,s1,s2,s3,inc:has(o.inc)?n(o.inc):10};
+ const o=pl[t.id]||{};const dep=pd(o.dep)||tripDep(t),ret=tripRet(t);
+ const base={dep,ret,p1m:o.p1m,p2m:o.p2m,pref:o.pref};
+ const plan=calc(t,{...base,p1m:undefined,p2m:undefined});
+ const mine=calc(t,base);
+ const s2=calc(t,{...base,p1m:typeof mine.add1==='number'?mine.p1m+mine.add1:mine.p1m,p2m:typeof mine.add2==='number'?mine.p2m+mine.add2:mine.p2m});
+ const s3=calc(t,{...base,once:mine.gap||0});
+ return{o,plan,mine,s2,s3};
 }
 
 /* ---------- writes ---------- */
 const q={};
-function save(c,id,patch){
- if(!db||!canW)return;
- const isSet=c==='settings';
- if(isSet)Object.assign(st.settings,patch);else{const r=byId(c,id);if(r)Object.assign(r,patch)}
+function fail(e){if(e?.code==='permission-denied'){canW=false;errMsg='This Google account is not allowed to edit this plan.'}else if(e?.code==='resource-exhausted')errMsg='The free database limit was reached for today. Try again tomorrow.';else errMsg='A change could not be saved ('+(e?.code||'error')+'). Check your connection and try again.';render(true)}
+function upd(c,id,patch){
+ if(!fs||!canW)return Promise.resolve();
+ if(c==='settings')Object.assign(st.settings,patch);else{const r=byId(c,id);if(r)Object.assign(r,patch)}
  const path=c+'/'+id;
- q[path]=(q[path]||Promise.resolve()).then(()=>{const ref=db.doc(path);return (isSet&&!st.settingsExists)?ref.set({...st.settings}).then(()=>{st.settingsExists=true}):ref.update(patch)}).catch(fail);
- sched();
+ return q[path]=(q[path]||Promise.resolve()).then(()=>{const ref=fs.doc(path);return c==='settings'&&!st.settingsExists?ref.set({...DEF,...st.settings}).then(()=>{st.settingsExists=true}):ref.update(patch)}).catch(fail);
 }
-function fail(e){if(e?.code==='permission-denied'||e?.code==='invalid_argument'){canW=false;errMsg='This Google account is not allowed to edit this plan.'}else if(e?.code==='resource-exhausted')errMsg='The free database limit was reached for today. Try again tomorrow.';else errMsg='A change could not be saved ('+(e?.code||'error')+'). Check your connection and try again.';sched(true)}
-async function add(c,data){if(!db||!canW)return;try{await db.collection(c).add({...data,o:Date.now()})}catch(e){fail(e)}}
-async function del(c,id){
- if(!db||!canW)return;
- const go=async(cc,i)=>{try{await db.doc(cc+'/'+i).delete()}catch(e){fail(e)}};
+async function add(c,data){if(!fs||!canW)return null;try{const r=await fs.collection(c).add({...data,o:Date.now()});return r.id}catch(e){fail(e);return null}}
+async function remove(c,id){
+ if(!fs||!canW)return;
+ const go=async(cc,i)=>{try{await fs.doc(cc+'/'+i).delete()}catch(e){fail(e)}};
  if(c==='trips'){for(const co of st.countries.filter(x=>x.trip===id)){for(const ci of st.cities.filter(x=>x.country===co.id))await go('cities',ci.id);await go('countries',co.id)}for(const l of st.lines.filter(x=>x.trip===id))await go('lines',l.id);for(const a of st.allocs.filter(x=>x.trip===id))await go('allocs',a.id)}
- if(c==='countries'){for(const ci of st.cities.filter(x=>x.country===id))await go('cities',ci.id);for(const l of st.lines.filter(x=>x.country===id||st.cities.some(ci=>ci.id===x.city&&ci.country===id)))await go('lines',l.id)}
+ if(c==='countries'){for(const l of st.lines.filter(x=>x.country===id||st.cities.some(ci=>ci.id===x.city&&ci.country===id)))await go('lines',l.id);for(const ci of st.cities.filter(x=>x.country===id))await go('cities',ci.id)}
  if(c==='cities')for(const l of st.lines.filter(x=>x.city===id))await go('lines',l.id);
  await go(c,id);
 }
-
-/* ---------- editable grid ---------- */
-function grid(c,rows,cols,o={}){
- const dis=canW?'':' disabled';
- const head=cols.map(k=>`<th class="${k.t==='calc'?'c':''} ${k.num?'num':''}">${esc(k.l)}</th>`).join('')+(canW?'<th></th>':'');
- const body=rows.map(r=>`<tr class="${o.hl&&o.hl(r)?'hl':''}">`+cols.map(k=>{
-  if(k.t==='calc')return `<td class="calc ${k.num?'num':''}">${k.f(r)}</td>`;
-  const v=r[k.k]??'',at=`data-c="${c}" data-id="${esc(r.id)}" data-k="${k.k}" data-t="${k.t}" aria-label="${esc(k.l)}" style="min-width:${k.w||7}em"${dis}`;
-  if(k.t==='sel')return `<td><select ${at}>${k.opts(r).map(([a,b])=>`<option value="${esc(a)}"${String(a)===String(v)?' selected':''}>${esc(b)}</option>`).join('')}</select></td>`;
-  if(k.t==='num')return `<td><input type="number" step="any" inputmode="decimal" value="${esc(v)}" ${at}></td>`;
-  if(k.t==='date')return `<td><input type="date" value="${esc(v)}" ${at}></td>`;
-  return `<td><input value="${esc(v)}" ${at}></td>`;
- }).join('')+(canW?`<td><button class="del" data-del="${c}" data-id="${esc(r.id)}" aria-label="Delete row">Delete</button></td>`:'')+'</tr>').join('');
- return `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${body||`<tr><td colspan="${cols.length+1}" class="note" style="padding:14px">${esc(o.empty||'No rows yet.')}</td></tr>`}</tbody></table></div>`+(canW&&o.add?`<div style="margin-top:10px"><button class="pri" data-add="${c}">${esc(o.add)}</button></div>`:'');
+async function duplicateTrip(t){
+ let k=1;while(st.trips.some(x=>x.code==='T'+String(k).padStart(2,'0')))k++;
+ const strip=o=>{const c={...o};delete c.id;delete c.o;return c};
+ const nt=await add('trips',{...strip(t),code:'T'+String(k).padStart(2,'0'),name:(t.name||'Trip')+' (copy)',status:'Planning'});if(!nt)return;
+ const coMap={},ciMap={};
+ for(const co of st.countries.filter(x=>x.trip===t.id)){coMap[co.id]=await add('countries',{...strip(co),trip:nt})}
+ for(const ci of st.cities.filter(x=>coMap[x.country])){ciMap[ci.id]=await add('cities',{...strip(ci),country:coMap[ci.country]})}
+ for(const l of st.lines.filter(x=>x.trip===t.id)){await add('lines',{...strip(l),trip:nt,country:l.country?coMap[l.country]||'':'',city:l.city?ciMap[l.city]||'':''})}
+ location.hash='trip/'+nt;
 }
-const fld=(k,l,t='text',opts,extra='')=>{const v=S()[k]??'';const at=`id="s_${k}" data-c="settings" data-id="main" data-k="${k}" data-t="${t}"${canW?'':' disabled'}`;
- return `<div><label for="s_${k}">${l}</label>`+(t==='sel'?`<select ${at}>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input type="${t==='num'?'number':t}" ${t==='num'?'step="any" inputmode="decimal"':''} value="${esc(v)}" ${at}>`)+(extra?`<div class="note">${extra}</div>`:'')+'</div>'};
-const pfld=(tid,k,l,t='num',opts,ph='')=>{const v=(pl[tid]||{})[k]??'';const at=`id="p_${k}" data-p="${k}" data-t="${t}"`;
- return `<div><label for="p_${k}">${l}</label>`+(t==='sel'?`<select ${at}><option value="">${esc(ph||'Default')}</option>${opts.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select>`:`<input type="${t==='num'?'number':t}" ${t==='num'?'step="any" inputmode="decimal"':''} placeholder="${esc(ph)}" value="${esc(v)}" ${at}>`)+'</div>'};
+
+/* ---------- sheet (forms) ---------- */
+let SH=null;
+function openSheet(cfg){SH={...cfg,d:{...(cfg.data||{})}};drawSheet();const el=$('#sheet');el.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>el.querySelector('input,select')?.focus({preventScroll:true}),50)}
+function closeSheet(){$('#sheet').hidden=true;$('#sheet').innerHTML='';SH=null;document.body.style.overflow='';if(pending)render()}
+function drawSheet(){
+ const{d}=SH;
+ const f=SH.fields.filter(x=>!x.show||x.show(d)).map(x=>{
+  const v=d[x.k]??'',id='f_'+x.k,hint=x.hint?`<div class="hint">${typeof x.hint==='function'?x.hint(d):esc(x.hint)}</div>`:'';
+  if(x.t==='chips')return `<div class="fld"><div class="lab">${esc(x.l)}</div><div class="chips">${x.opts(d).map(([a,b,col])=>`<button type="button" class="chip" data-chip="${x.k}" data-v="${esc(a)}" aria-pressed="${String(a)===String(v)}">${col?`<i class="cdot" style="background:${col}"></i>`:''}${esc(b)}</button>`).join('')}</div>${hint}</div>`;
+  if(x.t==='seg')return `<div class="fld"><div class="lab">${esc(x.l)}</div><div class="seg">${x.opts(d).map(([a,b])=>`<button type="button" data-chip="${x.k}" data-v="${esc(a)}" aria-pressed="${String(a)===String(v)}">${esc(b)}</button>`).join('')}</div>${hint}</div>`;
+  if(x.t==='sel')return `<div class="fld"><label for="${id}">${esc(x.l)}</label><select id="${id}" data-f="${x.k}" data-live="1">${x.opts(d).map(([a,b])=>`<option value="${esc(a)}"${String(a)===String(v)?' selected':''}>${esc(b)}</option>`).join('')}</select>${hint}</div>`;
+  if(x.t==='html')return `<div class="fld">${x.html(d)}</div>`;
+  const tp=x.t==='num'?'number" inputmode="decimal" step="any':x.t==='date'?'date':'text';
+  return `<div class="fld${x.half?' half':''}"><label for="${id}">${esc(x.l)}</label><input id="${id}" type="${tp}" data-f="${x.k}" value="${esc(v)}" placeholder="${esc(x.ph||'')}"${x.live?' data-live="1"':''}>${hint}</div>`;
+ });
+ $('#sheet').innerHTML=`<div class="scrim" data-close="1"></div><form class="panel" novalidate><div class="row sp" style="margin-bottom:14px"><h2>${esc(SH.title)}</h2><button type="button" class="btn sm" data-close="1">Close</button></div>${SH.intro?`<p class="mut sm" style="margin-top:-6px">${SH.intro}</p>`:''}${f.join('')}<div id="pv">${SH.preview?SH.preview(d):''}</div><div class="row sp" style="margin-top:16px">${SH.onDelete?`<button type="button" class="btn dang" data-del="1">Delete</button>`:'<span></span>'}<button class="btn pri" type="submit">${esc(SH.save||'Save')}</button></div></form>`;
+}
+$('#sheet').addEventListener('click',e=>{
+ const t=e.target.closest('[data-close],[data-chip],[data-del]');if(!t||!SH)return;
+ if(t.dataset.close)return closeSheet();
+ if(t.dataset.chip){SH.d[t.dataset.chip]=t.dataset.v;SH.onChange?.(t.dataset.chip,SH.d);drawSheet();return}
+ if(t.dataset.del){if(t.dataset.armed){const fn=SH.onDelete;closeSheet();fn();}else{t.dataset.armed=1;t.textContent='Tap again to delete';t.classList.add('pri');t.style.background='var(--bad)';t.style.color='#fff'}}
+});
+$('#sheet').addEventListener('input',e=>{const el=e.target;if(!SH||!el.dataset.f)return;const fd_=SH.fields.find(x=>x.k===el.dataset.f);SH.d[el.dataset.f]=fd_?.t==='num'?(el.value===''?'':parseFloat(el.value)):el.value;if(SH.preview)$('#pv').innerHTML=SH.preview(SH.d)});
+$('#sheet').addEventListener('change',e=>{const el=e.target;if(!SH||!el.dataset.live)return;SH.onChange?.(el.dataset.f,SH.d);const y=$('#sheet .panel').scrollTop;drawSheet();$('#sheet .panel').scrollTop=y});
+$('#sheet').addEventListener('submit',e=>{e.preventDefault();if(!SH)return;const err=SH.validate?.(SH.d);if(err){let p=$('#sheet .err');if(!p){p=document.createElement('p');p.className='err banner bad';$('#pv').after(p)}p.textContent=err;return}const fn=SH.onSave,d=SH.d;closeSheet();fn(d)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH)closeSheet()});
+
+const curOpts=(blank)=>[...(blank?[['',blank]]:[]),...ord(st.currencies).filter(c=>c.code).map(c=>[c.code,c.code+' · '+(c.name||'')+(rate(c.code)?'':' (no rate yet)')])];
+function rateField(k){return{k:'_rate',l:'Exchange rate',t:'num',show:d=>d[k]&&!rate(d[k]),hint:d=>`This currency has no rate yet. Enter how many BHD one ${esc(d[k])} is worth (for example 1 JPY = 0.0025 BHD).`}}
+async function saveRate(code,r){if(!has(r)||!(n(r)>0))return;const c=st.currencies.find(x=>x.code===code);if(c)await upd('currencies',c.id,{rate:n(r),updated:iso(today())})}
+
+/* forms */
+function tripForm(t){
+ const isNew=!t;
+ openSheet({title:isNew?'New trip proposal':'Edit trip',data:t?{...t}:{status:'Planning',travellers:''},
+  intro:isNew?'Name it after the idea, like "Japan 10 days". You can keep several versions of the same destination.':'',
+  fields:[{k:'name',l:'Trip name',ph:'Japan + South Korea, 18 days'},
+   {k:'status',l:'Status',t:'seg',opts:()=>STATUSES.map(s=>[s,s])},
+   {k:'window',l:'Travel window (optional)',t:'sel',live:1,opts:()=>[['','None, use my own dates'],...st.holidays.filter(h=>h.name).map(h=>[h.name,h.name+' · '+fds(pd(h.start))+' – '+fds(pd(h.end))])],hint:'Add holidays and leave periods in Settings.'},
+   {k:'dep',l:'Departure date',t:'date',hint:'Leave blank to use the travel window, or the first city\'s arrival.'},
+   {k:'ret',l:'Return date',t:'date'},
+   {k:'travellers',l:'Travellers',t:'num',ph:String(S().travellers||2)},
+   {k:'buffer',l:'Extra savings buffer (BHD)',t:'num',ph:String(S().defBuffer||0),hint:'Money to have on top of the budget, just in case.'},
+   {k:'notes',l:'Notes'}],
+  validate:d=>!String(d.name||'').trim()?'Give the trip a name.':pd(d.dep)&&pd(d.ret)&&pd(d.ret)<pd(d.dep)?'Return must be after departure.':null,
+  onSave:async d=>{const p={name:String(d.name).trim(),status:d.status||'Planning',window:d.window||'',dep:d.dep||'',ret:d.ret||'',travellers:d.travellers??'',buffer:d.buffer??'',notes:d.notes||''};
+   if(d.status==='Selected')for(const x of st.trips)if(x.status==='Selected'&&x.id!==t?.id)await upd('trips',x.id,{status:'Shortlisted'});
+   if(isNew){let k=1;while(st.trips.some(x=>x.code==='T'+String(k).padStart(2,'0')))k++;const id=await add('trips',{...p,code:'T'+String(k).padStart(2,'0')});if(id)location.hash='trip/'+id}else upd('trips',t.id,p)},
+  onDelete:isNew?null:()=>{remove('trips',t.id);location.hash='home'}});
+}
+function countryForm(t,co){
+ const isNew=!co;
+ openSheet({title:isNew?'Add a country':'Edit '+(co.name||'country'),data:co?{...co}:{},
+  fields:[{k:'name',l:'Country',ph:'Japan'},{k:'ccy',l:'Local currency',t:'sel',live:1,opts:()=>curOpts('Choose currency'),hint:'Missing one? Add it in Settings → Currencies.'},rateField('ccy')],
+  validate:d=>!String(d.name||'').trim()?'Enter the country name.':!d.ccy?'Choose the local currency.':null,
+  onSave:async d=>{await saveRate(d.ccy,d._rate);if(isNew){const id=await add('countries',{trip:t.id,name:d.name.trim(),ccy:d.ccy});if(id)cityForm(t,{id},null)}else upd('countries',co.id,{name:d.name.trim(),ccy:d.ccy})},
+  onDelete:isNew?null:()=>{remove('countries',co.id);location.hash='trip/'+t.id}});
+}
+function cityForm(t,co,ci){
+ const isNew=!ci;const all=tripCities(t);const prev=all.filter(x=>x.dep).slice(-1)[0];
+ const arr=ci?.arr||prev?.dep||(t.dep||'');
+ openSheet({title:isNew?'Add a city':'Edit '+(ci.name||'city'),data:ci?{...ci}:{country:co.id,arr},
+  intro:isNew?'Each city gets its own budget. Arrival defaults to the previous stop\'s departure.':'',
+  fields:[{k:'name',l:'City',ph:'Tokyo'},{k:'country',l:'Country',t:'sel',opts:()=>tripCountries(t).map(c=>[c.id,c.name])},
+   {k:'arr',l:'Arrival',t:'date',live:1},{k:'dep',l:'Departure',t:'date',live:1,hint:d=>{const nn=nightsOf(d);return nn==null?'':nn+' night'+(nn===1?'':'s')+', '+(nn+1)+' days'}},
+   {k:'ccy',l:'Currency (only if different from the country)',t:'sel',live:1,opts:()=>curOpts('Same as country')},rateField('ccy')],
+  validate:d=>!String(d.name||'').trim()?'Enter the city name.':!d.arr||!d.dep?'Enter arrival and departure dates.':pd(d.dep)<pd(d.arr)?'Departure must be after arrival.':null,
+  onSave:async d=>{await saveRate(d.ccy,d._rate);const p={name:d.name.trim(),country:d.country,arr:d.arr,dep:d.dep,ccy:d.ccy||''};if(isNew){const id=await add('cities',p);if(id)location.hash='city/'+id}else upd('cities',ci.id,p)},
+  onDelete:isNew?null:()=>{remove('cities',ci.id);location.hash='trip/'+t.id}});
+}
+function expenseForm(ctx,l){
+ // ctx: {trip, country?, city?}
+ const isNew=!l;const level=ctx.city?'city':ctx.country?'country':'trip';
+ const ci=ctx.city?byId('cities',ctx.city):null,co=ctx.country?byId('countries',ctx.country):null;
+ const defCcy=ci?ccyOf(ci):co?co.ccy:'BHD';
+ const nn=nightsOf(ci);const t=byId('trips',ctx.trip);const trav=t&&has(t.travellers)?n(t.travellers):n(S().travellers)||2;
+ const autoQty=(cat)=>!ci||nn==null?'':cat==='Hotels'?nn:['Food','Transportations'].includes(cat)?nn+1:cat==='Activities'?trav:'';
+ const unitLab=c=>c==='Hotels'?'per night':['Food','Transportations'].includes(c)?'per day':c==='Activities'||c==='Visa'||c==='Medical insurance'||c==='International flights'||c==='Domestic flights'?'per person':'per unit';
+ const d0=l?{...l,mode:has(l.qty)&&has(l.unit)?'unit':'total',ccy:l.ccy||''}:{cat:'',mode:'total',ccy:''};
+ openSheet({title:isNew?'Add expense':'Edit expense',data:d0,
+  intro:`For ${esc(ci?ci.name:co?co.name+' (country-wide)':'the whole trip')}. Currency defaults to ${esc(defCcy)}.`,
+  fields:[{k:'cat',l:'Category',t:'chips',opts:()=>ORDER[level].map(c=>[c,c,CCOL[c]])},
+   {k:'desc',l:'Description (optional)',ph:'e.g. Hotel near Shinjuku'},
+   {k:'mode',l:'How do you want to enter it?',t:'seg',opts:d=>[['total','One amount'],['unit','Price × quantity']]},
+   {k:'total',l:'Estimated amount',t:'num',show:d=>d.mode!=='unit'},
+   {k:'unit',l:'Price',t:'num',show:d=>d.mode==='unit',hint:d=>unitLab(d.cat)},
+   {k:'qty',l:'Quantity',t:'num',show:d=>d.mode==='unit',hint:d=>ci&&nn!=null?`${ci.name}: ${nn} nights, ${nn+1} days, ${trav} travellers`:''},
+   {k:'ccy',l:'Currency',t:'sel',live:1,opts:()=>curOpts('Default: '+defCcy)},rateField('ccy'),
+   {k:'notes',l:'Notes'}],
+  onChange:(k,d)=>{if(k==='cat'&&isNew){const q_=autoQty(d.cat);if(q_!==''&&!has(d.qty)){d.mode='unit';d.qty=q_}}},
+  preview:d=>{const c=d.ccy||defCcy,r=rate(c)||(has(d._rate)&&n(d._rate)>0?n(d._rate):null);const orig=d.mode==='unit'?n(d.qty)*n(d.unit):n(d.total);return orig?`<div class="soft row sp"><span class="sm mut">${N2(orig)} ${esc(c)}</span><span class="preview">${r?B(orig*r)+' BHD':'Rate needed'}</span></div>`:''},
+  validate:d=>!d.cat?'Choose a category.':(d.mode==='unit'?!(n(d.unit)>0&&n(d.qty)>0):!(n(d.total)>0))?'Enter an amount above zero.':null,
+  onSave:async d=>{await saveRate(d.ccy||defCcy,d._rate);const p={trip:ctx.trip,country:ctx.country||(ci?ci.country:''),city:ctx.city||'',cat:d.cat,desc:d.desc||'',ccy:d.ccy||'',notes:d.notes||'',qty:d.mode==='unit'?n(d.qty):'',unit:d.mode==='unit'?n(d.unit):'',total:d.mode==='unit'?'':n(d.total)};if(isNew)add('lines',p);else upd('lines',l.id,p)},
+  onDelete:isNew?null:()=>remove('lines',l.id)});
+}
+function txForm(type,tx){
+ const isNew=!tx;
+ openSheet({title:isNew?(type==='Withdrawal'?'Record a withdrawal':'Add a contribution'):'Edit transaction',data:tx?{...tx}:{type,who:'p1',date:iso(today())},
+  fields:[{k:'type',l:'Type',t:'seg',opts:()=>[['Contribution','Contribution'],['Withdrawal','Withdrawal']]},{k:'who',l:'Who',t:'seg',opts:()=>[['p1',S().p1Name],['p2',S().p2Name]]},{k:'amt',l:'Amount (BHD)',t:'num'},{k:'date',l:'Date',t:'date'},{k:'desc',l:'Note',ph:'Monthly saving, bonus, …'}],
+  validate:d=>!(n(d.amt)>0)?'Enter an amount above zero.':!d.date?'Enter the date.':null,
+  onSave:d=>{const p={type:d.type,who:d.who,amt:n(d.amt),date:d.date,desc:d.desc||''};if(isNew)add('txns',p);else upd('txns',tx.id,p)},
+  onDelete:isNew?null:()=>remove('txns',tx.id)});
+}
+function allocForm(a){
+ const isNew=!a;
+ openSheet({title:isNew?'Reserve savings for a trip':'Edit reservation',data:a?{...a}:{trip:trips().find(t=>t.status==='Selected')?.id||'',date:iso(today())},
+  intro:'Reserved money counts only for that trip. Unreserved money counts for every proposal.',
+  fields:[{k:'trip',l:'Trip',t:'sel',opts:()=>[['','Choose trip'],...trips().map(t=>[t.id,t.name||t.code])]},{k:'amt',l:'Amount (BHD)',t:'num'},{k:'date',l:'Date',t:'date'},{k:'notes',l:'Note'}],
+  validate:d=>!d.trip?'Choose a trip.':!(n(d.amt)>0)?'Enter an amount above zero.':null,
+  onSave:d=>{const p={trip:d.trip,amt:n(d.amt),date:d.date||'',notes:d.notes||''};if(isNew)add('allocs',p);else upd('allocs',a.id,p)},
+  onDelete:isNew?null:()=>remove('allocs',a.id)});
+}
+function planForm(){
+ const s=S();
+ openSheet({title:'Savings plan',data:{...s},
+  fields:[{k:'openDate',l:'Opening balance date',t:'date',hint:'The savings you already had when you started using the planner.'},{k:'openP1',l:s.p1Name+' opening balance (BHD)',t:'num'},{k:'openP2',l:s.p2Name+' opening balance (BHD)',t:'num'},
+   {k:'p1Monthly',l:s.p1Name+' saves per month (BHD)',t:'num'},{k:'p1Day',l:s.p1Name+' saves on day',t:'num',hint:'Day of the month, 1 to 28.'},{k:'p2Monthly',l:s.p2Name+' saves per month (BHD)',t:'num'},{k:'p2Day',l:s.p2Name+' saves on day',t:'num'}],
+  validate:d=>[d.p1Day,d.p2Day].some(x=>has(x)&&(n(x)<1||n(x)>28))?'Saving days must be between 1 and 28.':null,
+  onSave:d=>upd('settings','main',{openDate:d.openDate||'',openP1:d.openP1??'',openP2:d.openP2??'',p1Monthly:d.p1Monthly??'',p2Monthly:d.p2Monthly??'',p1Day:d.p1Day||1,p2Day:d.p2Day||1})});
+}
+function holForm(h){
+ const isNew=!h;
+ openSheet({title:isNew?'Add a holiday or leave period':'Edit period',data:h?{...h}:{},intro:'Enter confirmed dates only. Pick the period on a trip as its travel window.',
+  fields:[{k:'name',l:'Name',ph:'Bahrain National Day 2027'},{k:'start',l:'Start',t:'date'},{k:'end',l:'End',t:'date'},{k:'notes',l:'Notes'}],
+  validate:d=>!String(d.name||'').trim()?'Enter a name.':!d.start||!d.end?'Enter both dates.':pd(d.end)<pd(d.start)?'End must be after start.':st.holidays.some(x=>x.name===d.name.trim()&&x.id!==h?.id)?'That name is already used.':null,
+  onSave:d=>{const p={name:d.name.trim(),start:d.start,end:d.end,notes:d.notes||''};if(isNew)add('holidays',p);else upd('holidays',h.id,p)},onDelete:isNew?null:()=>remove('holidays',h.id)});
+}
+function curForm(c){
+ const isNew=!c;
+ openSheet({title:isNew?'Add a currency':'Edit '+c.code,data:c?{...c}:{},
+  fields:[{k:'code',l:'Code',ph:'JPY'},{k:'name',l:'Name',ph:'Japanese Yen'},{k:'rate',l:'Rate: 1 unit = ? BHD',t:'num',hint:'Example: 1 JPY = 0.0025 BHD.'}],
+  validate:d=>!String(d.code||'').trim()?'Enter the code.':st.currencies.some(x=>x.code===String(d.code).trim().toUpperCase()&&x.id!==c?.id)?'That currency already exists.':null,
+  onSave:d=>{const p={code:String(d.code).trim().toUpperCase(),name:d.name||'',rate:d.rate??'',updated:iso(today())};if(isNew)add('currencies',p);else upd('currencies',c.id,p)},onDelete:isNew||c.code==='BHD'?null:()=>remove('currencies',c.id)});
+}
+function scenForm(sc){
+ const isNew=!sc;const tO=trips().map(t=>[t.id,t.name||t.code]);
+ openSheet({title:isNew?'New what-if':'Edit what-if',data:sc?{...sc}:{trip:trips().find(t=>t.status==='Selected')?.id||tO[0]?.[0]||'',name:''},
+  intro:'Leave anything blank to keep the original. Nothing you test here changes the real trip.',
+  fields:[{k:'name',l:'Name',ph:'Hotels 20% dearer'},{k:'trip',l:'Trip',t:'sel',opts:()=>tO},{k:'mix',l:'Use the destinations of another trip',t:'sel',opts:()=>[['','No, same destinations'],...tO]},
+   {k:'dep',l:'Different departure date',t:'date'},{k:'days',l:'Different number of days',t:'num'},{k:'fl',l:'Flights change %',t:'num',ph:'e.g. -10'},{k:'ho',l:'Hotels change %',t:'num',ph:'e.g. 20'},{k:'fx',l:'Exchange rates change %',t:'num',ph:'e.g. 5 = foreign currencies 5% dearer'},
+   {k:'em',l:'Emergency allowance (BHD)',t:'num'},{k:'p1m',l:S().p1Name+' saves per month',t:'num'},{k:'p2m',l:S().p2Name+' saves per month',t:'num'},{k:'once',l:'One-time top-up now (BHD)',t:'num'}],
+  validate:d=>!d.trip?'Choose a trip.':null,
+  onSave:d=>{const p={};['name','trip','mix','dep','days','fl','ho','fx','em','p1m','p2m','once'].forEach(k=>p[k]=d[k]??'');if(!p.name)p.name='What-if '+(st.scenarios.length+1);if(isNew)add('scenarios',p);else upd('scenarios',sc.id,p)},onDelete:isNew?null:()=>remove('scenarios',sc.id)});
+}
 
 /* ---------- charts ---------- */
 function niceStep(x){const p=10**Math.floor(Math.log10(x||1)),f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
 function drawLine(svg,sp){
  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
- const ml=58,mr=W<520?12:20,mt=14,mb=28,iw=W-ml-mr,ih=H-mt-mb,N=sp.x.length;
+ const ml=52,mr=14,mt=12,mb=26,iw=W-ml-mr,ih=H-mt-mb,N=sp.x.length;
  const all=sp.series.flatMap(s=>s.v).filter(v=>isFinite(v));const max=Math.max(1,...all)*1.08,stp=niceStep(max/4),top=Math.ceil(max/stp)*stp;
- const X=i=>ml+(N<2?iw/2:i*iw/(N-1)),Y=v=>mt+ih-(v/top)*ih;
- let h='';
+ const X=i=>ml+(N<2?iw/2:i*iw/(N-1)),Y=v=>mt+ih-(v/top)*ih;let h='';
  for(let v=0;v<=top+1e-9;v+=stp)h+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${ml-8}" y="${Y(v)+4}" text-anchor="end">${B0(v)}</text>`;
  const every=Math.ceil(N/(W<520?4:8));
- sp.x.forEach((d,i)=>{if(i%every===0)h+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${d.toLocaleDateString('en-GB',{month:'short',year:'2-digit'})}</text>`});
- if(sp.mark!=null&&sp.mark>=0){const x=X(sp.mark);h+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+ih}" stroke="var(--ink)" stroke-dasharray="3 4"/><text x="${x+6}" y="${mt+12}" style="fill:var(--ink)">Departure</text>`}
- sp.series.forEach(s=>{const pts=s.v.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-  if(s.fill)h+=`<polygon points="${X(0)},${Y(0)} ${pts} ${X(N-1)},${Y(0)}" fill="${s.c}" opacity=".12"/>`;
-  h+=`<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" ${s.dash?'stroke-dasharray="6 5"':''} stroke-linejoin="round"/>`});
+ sp.x.forEach((d,i)=>{if(i%every===0)h+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${d.toLocaleDateString('en-GB',{month:'short',year:'2-digit'})}</text>`});
+ if(sp.mark>=0){const x=X(sp.mark);h+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+ih}" stroke="var(--ink)" stroke-dasharray="3 4"/><text x="${x+6}" y="${mt+12}" style="fill:var(--ink)">Departure</text>`}
+ sp.series.forEach(s=>{const pts=s.v.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');if(s.fill)h+=`<polygon points="${X(0)},${Y(0)} ${pts} ${X(N-1)},${Y(0)}" fill="${s.c}" opacity=".12"/>`;h+=`<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" ${s.dash?'stroke-dasharray="6 5"':''} stroke-linejoin="round"/>`});
  svg.innerHTML=h;
 }
 const legend=ss=>`<div class="legend">${ss.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div>`;
-function bars(items,fmt=B){const mx=Math.max(1e-9,...items.map(i=>Math.abs(i.v)||0));return `<div class="rows">${items.map(i=>`<div class="r ${i.hl?'hl':''}"><span class="lab" title="${esc(i.l)}">${esc(i.l)}</span><div><div class="bar" style="width:${Math.max(.5,(Math.abs(i.v)||0)/mx*100)}%"></div></div><span class="v">${fmt(i.v)}</span></div>`).join('')||'<p class="note">Nothing to show yet.</p>'}</div>`}
-function fig(id,spec,h){figs[id]=spec;return `<div class="fig" style="min-height:${h||340}px"><svg data-fig="${id}" role="img" aria-label="${esc(spec.label||'Chart')}"></svg></div>`}
-function forecastSpec(P){
- const a=asOf(),s=S(),f1=firstDate(s.p1Day),f2=firstDate(s.p2Day),x=[],mk={v1:[],v2:[],v3:[],rq:[]};
- let mark=-1;
+function fig(id,spec,h){figs[id]=spec;return `<div class="fig2" style="min-height:${h||300}px"><svg data-fig="${id}" role="img" aria-label="${esc(spec.label||'Chart')}"></svg></div>`}
+function bars(items,fmt=B0){const mx=Math.max(1e-9,...items.map(i=>Math.abs(i.v)||0));return items.length?`<div class="rows">${items.map(i=>`<div class="r ${i.hl?'hl':''}"><span class="lab" title="${esc(i.l)}">${esc(i.l)}</span><div><div class="bar" style="width:${Math.max(.5,(Math.abs(i.v)||0)/mx*100)}%;${i.c?'background:'+i.c:''}"></div></div><span class="v">${fmt(i.v)}</span></div>`).join('')}</div>`:'<p class="mut sm">Nothing to show yet.</p>'}
+function forecast(P){
+ const a=asOf(),s=S(),f1=firstDate(s.p1Day),f2=firstDate(s.p2Day),x=[],v1=[],v2=[],v3=[],rq=[];let mark=-1;const m=P.mine;
  for(let k=0;k<24;k++){const me=eom(a,k);x.push(me);const c1=f1?Math.max(0,mon(f1,me)+1):0,c2=f2?Math.max(0,mon(f2,me)+1):0;
-  mk.v1.push(P.s1.avail+P.s1.p1m*c1+P.s1.p2m*c2);mk.v2.push(P.s2.avail+P.s2.p1m*c1+P.s2.p2m*c2);mk.v3.push(P.s3.avail+P.s3.once+P.s3.p1m*c1+P.s3.p2m*c2);mk.rq.push(P.s1.req);
-  if(P.s1.dep&&P.s1.dep<=me&&P.s1.dep>eom(a,k-1))mark=k}
- return{x,mark,label:'Savings forecast vs required',series:[{n:'1 · Current plan',c:'var(--c1)',v:mk.v1,fill:1,w:3},{n:'2 · Increased monthly',c:'var(--acc)',v:mk.v2},{n:'3 · One-time top-up',c:'var(--c3)',v:mk.v3},{n:'Required savings',c:'var(--ink)',v:mk.rq,dash:1,w:1.5}]};
+  v1.push(m.avail+m.p1m*c1+m.p2m*c2);v2.push(P.s2.avail+P.s2.p1m*c1+P.s2.p2m*c2);v3.push(P.s3.avail+P.s3.once+m.p1m*c1+m.p2m*c2);rq.push(m.req);if(m.dep&&m.dep<=me&&m.dep>eom(a,k-1))mark=k}
+ return{x,mark,label:'Savings forecast',series:[{n:'Your plan',c:'var(--pri)',v:v1,fill:1,w:3},{n:'Save the extra each month',c:'var(--acc)',v:v2},{n:'One-time top-up now',c:'#0f8a7e',v:v3},{n:'Needed',c:'var(--ink)',v:rq,dash:1,w:1.5}]};
+}
+
+/* ---------- small pieces ---------- */
+function routeHtml(t){const cs=tripCountries(t);if(!cs.length)return '<span class="mut sm">No route yet</span>';return `<div class="route">${cs.map((c,i)=>`${i?'<span class="arr">›</span>':''}<span class="c">${esc(c.name||'?')}</span>${countryCities(c).length?`<span class="ci">${countryCities(c).map(ci=>esc(ci.name)).join(' · ')}</span>`:''}`).join('')}</div>`}
+function verdictLine(r){if(r.status==='Affordable')return `You'll have ${B(r.proj)} BHD by departure, ${B(r.surplus)} more than needed.`;if(r.status.startsWith('Shortfall'))return typeof r.addM==='number'?`You'll be ${B(r.gap)} BHD short. Save ${B(r.addM)} more each month, or add ${B(r.gap)} once.`:`You'll be ${B(r.gap)} BHD short, and no savings dates are left before departure. A one-time ${B(r.gap)} closes it.`;if(r.status==='No budget yet')return 'Add the route and expenses to see the cost.';if(r.status==='Check budget')return r.issues+' expense'+(r.issues>1?'s need':' needs')+' attention, usually a missing exchange rate.';if(r.status==='Departure date missing')return 'Set a departure date, a travel window, or city dates.';return esc(r.status)+'.'}
+function catBar(ls){const tot=ls.reduce((a,l)=>a+l.bhd,0);if(!tot)return '';const by={};ls.forEach(l=>by[l.cat]=(by[l.cat]||0)+l.bhd);return `<div class="catbar">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<i style="width:${v/tot*100}%;background:${CCOL[c]||'#888'}" title="${esc(c)}"></i>`).join('')}</div>`}
+function itemList(ls,ctx,emptyText){
+ if(!ls.length)return `<div class="items"><div class="empty">${esc(emptyText)}</div></div>`;
+ const groups={};ls.forEach(l=>(groups[l.cat||'Uncategorised']=groups[l.cat||'Uncategorised']||[]).push(l));
+ return `<div class="items">${Object.entries(groups).sort((a,b)=>CATS.indexOf(a[0])-CATS.indexOf(b[0])).map(([c,arr])=>`<div class="grp row sp"><span>${esc(c)}</span><span>${B(arr.reduce((a,l)=>a+l.bhd,0))}</span></div>`+arr.map(l=>`<div class="item ${canW?'ed':''}" ${canW?`data-edit-line="${esc(l.id)}" tabindex="0" role="button"`:''}><i class="cdot" style="background:${CCOL[l.cat]||'#888'}"></i><div><div>${esc(l.desc||l.cat)}</div><div class="sub">${l.isUnit?`${N2(l.qty)} × ${N2(l.unit)} ${esc(l.ccy)}`:`${N2(l.orig)} ${esc(l.ccy)}`}${l.chk!=='OK'?` · <span style="color:var(--bad)">${esc(l.chk)}</span>`:''}</div></div><div class="amt">${B(l.bhd)}</div></div>`).join('')).join('')}</div>`;
 }
 
 /* ---------- views ---------- */
-function vDashboard(){
- const t=selTrip(),sv=sav(),s=S();
- if(!t)return `<div class="card empty"><h2>Start your plan</h2><p class="note">Enter your opening savings, then add your first trip proposal.</p><div class="toolbar" style="justify-content:center;margin-top:12px"><a href="#savings"><button>Opening savings</button></a><a href="#trips"><button class="pri">Add a trip</button></a></div></div>`+kpiSav(sv,s);
- const P=planOf(t),r=P.s1,name=esc(t.name||t.code||'This trip');
- const head=r.status==='Affordable'?`${name} is affordable by ${fd(r.dep)}`:r.status.startsWith('Shortfall')?`${name} is ${B(r.gap)} BHD short on ${fd(r.dep)}`:`${name}: ${esc(r.status.toLowerCase())}`;
- const sp=forecastSpec(P);
- const all=trips().map(x=>calc(x,{sv}));
- const inc=all.filter(c=>filt==='All proposals'||(filt==='Exclude Rejected'&&c.t.status!=='Rejected')||(filt==='Shortlisted & Selected'&&['Shortlisted','Selected'].includes(c.t.status))||(filt===c.t.status+' only'));
+function vHome(){
+ const sv=sav(),s=S(),ts=trips(),sel=ts.find(t=>t.status==='Selected');
+ const head=`<div class="row sp" style="align-items:end;margin-bottom:18px"><div><p class="mut sm" style="margin:0">Travel savings today</p><h1>${B(sv.cur)} <span class="mut" style="font-size:.45em;font-weight:600">BHD</span></h1><p class="mut sm" style="margin:4px 0 0">${PN('p1')} ${B(n(s.openP1)+sv.p1)} · ${PN('p2')} ${B(n(s.openP2)+sv.p2)}${sv.w?' · withdrawn '+B(sv.w):''} · saving ${B(n(s.p1Monthly)+n(s.p2Monthly))} a month</p></div>${canW?`<button class="btn pri" data-act="newTrip">+ New trip</button>`:''}</div>`;
+ if(!ts.length)return head+`<div class="card" style="text-align:center;padding:40px 18px"><h2>Plan your first trip</h2><p class="mut" style="max-width:46ch;margin:8px auto 18px">Add a trip proposal, build its route city by city, and see whether your savings will cover it by the date you want to leave.</p>${canW?`<div class="row" style="justify-content:center"><button class="btn" data-act="plan">Set up savings</button><button class="btn pri" data-act="newTrip">+ New trip</button></div>`:'<p class="mut sm">The owner hasn\'t added any trips yet.</p>'}</div>`;
+ let feat='';
+ if(sel){const P=planOf(sel),r=P.plan,sp=forecast({...P,mine:r,s2:calc(sel,{p1m:typeof r.add1==='number'?r.p1m+r.add1:r.p1m,p2m:typeof r.add2==='number'?r.p2m+r.add2:r.p2m}),s3:calc(sel,{once:r.gap||0})});
+  feat=`<section style="margin-top:0"><div class="card"><div class="row sp"><div><span class="xs mut">SELECTED TRIP</span><h2><a href="#trip/${esc(sel.id)}" style="text-decoration:none">${esc(sel.name)}</a></h2></div>${pill(r.status)}</div><p style="margin:8px 0 12px">${verdictLine(r)}</p>
+  <div class="figs" style="margin-bottom:10px"><div class="fig"><span>Departure</span><b>${fds(r.dep)}</b></div><div class="fig"><span>Needed</span><b>${B0(r.req)}</b></div><div class="fig"><span>You'll have</span><b>${B0(r.proj)}</b></div><div class="fig hl"><span>Gap</span><b>${B0(r.gap)}</b></div></div>${legend(sp.series)}${fig('home',sp,260)}</div></section>`}
+ return head+feat+`<section><div class="sec-h"><h2>Trip proposals</h2><a class="btn sm" href="#compare">Compare all</a></div><div class="passes">${ts.map(t=>passCard(t,sv)).join('')}${canW?`<button class="newpass" data-act="newTrip">+ New trip proposal</button>`:''}</div></section>`;
+}
+function passCard(t,sv){
+ const r=calc(t,{sv});const pct=r.req?Math.min(100,(r.proj??r.avail)/r.req*100):0;
+ return `<a class="pass ${t.status==='Selected'?'sel':''}" href="#trip/${esc(t.id)}"><div class="main"><div class="row sp"><span class="code">${esc(t.code||'')} · ${esc((t.status||'Planning').toUpperCase())}</span><span class="xs mut">${r.dep?fds(r.dep)+' – '+fd(r.ret):'Dates not set'}</span></div><h3>${esc(t.name||'Untitled trip')}</h3>${routeHtml(t)}<div class="xs mut">${r.days?r.days+' days · ':''}${r.trav} travellers · ${r.countries} countr${r.countries===1?'y':'ies'}, ${r.cities} cit${r.cities===1?'y':'ies'}</div>${r.budget?`<div><div class="prog"><i class="${pct>=100?'full':''}" style="width:${pct}%"></i></div><div class="xs mut" style="margin-top:4px">${B0(r.proj??r.avail)} of ${B0(r.req)} BHD saved by departure</div></div>`:''}</div>
+ <div class="stub"><div><div class="xs mut">Total</div><div class="amt" style="font:800 24px 'Red Hat Display',system-ui,sans-serif">${B0(r.budget)}<span class="xs mut"> BHD</span></div><div class="xs mut">${r.pp?B0(r.pp)+' per person':''}${r.pday?' · '+B0(r.pday)+'/day':''}</div></div>${pill(r.status)}</div></a>`;
+}
+function vTrip(id){
+ const t=byId('trips',id);if(!t)return `<a class="back" href="#home">‹ All trips</a><div class="card"><h2>Trip not found</h2><p class="mut">It may have been deleted.</p></div>`;
+ const P=planOf(t),r=P.plan,sv=sav();
+ const cs=tripCountries(t),tl=r.ls.filter(l=>l.lvl==='Trip');
+ const coTot=co=>r.ls.filter(l=>l.co===co.id).reduce((a,l)=>a+l.bhd,0);
+ const route=cs.map(co=>{const cis=countryCities(co),cl=r.ls.filter(l=>l.lvl==='Country'&&l.co===co.id);return `<div class="ctry"><a class="ctry-h" href="#country/${esc(co.id)}"><div><b>${esc(co.name)}</b><div class="xs mut">${esc(co.ccy||'No currency')}${co.ccy&&!rate(co.ccy)?' · <span style="color:var(--bad)">rate missing</span>':''} · ${cis.length} cit${cis.length===1?'y':'ies'}${cl.length?' · country-wide '+B0(cl.reduce((a,l)=>a+l.bhd,0)):''}</div></div><div class="amt">${B(coTot(co))} ›</div></a>
+  ${cis.map((ci,i)=>{const ls=r.ls.filter(l=>l.ci===ci.id),tot=ls.reduce((a,l)=>a+l.bhd,0),nn=nightsOf(ci);return `<a class="stop ${i===cis.length-1?'last':''}" href="#city/${esc(ci.id)}"><span class="ln"></span><span class="dot"></span><div><b>${esc(ci.name)}</b><div class="xs mut">${fds(pd(ci.arr))} – ${fds(pd(ci.dep))}${nn!=null?' · '+nn+' night'+(nn===1?'':'s'):''}${ls.length?'':' · no expenses yet'}</div>${catBar(ls)}</div><div class="amt">${B(tot)} ›</div></a>`}).join('')}
+  ${canW?`<div style="padding:10px 16px;border-top:1px solid var(--line)"><button class="btn ghost sm" data-act="addCity" data-co="${esc(co.id)}">+ Add city in ${esc(co.name)}</button></div>`:''}</div>`}).join('');
+ const cats=CATS.map(c=>({l:c,v:r.cat[c],c:CCOL[c]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+ const em=n(S().emergPct)/100*(r.budget-r.cat.Emergencies);
+ return `<a class="back" href="#home">‹ All trips</a>
+ <div class="hero"><div><div class="row"><span class="xs mut">${esc(t.code||'')}</span>${pill(t.status||'Planning').replace(/ok|bad|warn/,'neu')}</div><h1 style="margin:6px 0 8px">${esc(t.name||'Untitled trip')}</h1>
+  <p class="mut" style="margin:0 0 10px">${r.dep?fd(r.dep)+' – '+fd(r.ret):'Dates not set'}${r.days?' · '+r.days+' days':''} · ${r.trav} travellers${t.window?' · '+esc(t.window):''}</p>${routeHtml(t)}
+  ${canW?`<div class="row" style="margin-top:14px"><button class="btn sm" data-act="editTrip">Edit trip</button><button class="btn sm" data-act="dupTrip">Duplicate</button>${t.status!=='Selected'?`<button class="btn sm" data-act="selTrip">Mark as selected</button>`:''}</div>`:''}</div>
+  <div class="verdict ${clsOf(r.status)}" style="background:none"><div class="row sp">${pill(r.status)}<span class="xs mut">as of ${fds(asOf())}</span></div><div class="big">${verdictLine(r)}</div>
+  <div class="figs" style="margin-top:12px"><div class="fig"><span>Total cost</span><b>${B0(r.budget)}</b></div><div class="fig"><span>Per person</span><b>${B0(r.pp)}</b></div><div class="fig"><span>Per day</span><b>${B0(r.pday)}</b></div><div class="fig hl"><span>Gap</span><b>${B0(r.gap)}</b></div></div>
+  ${r.budget?`<div style="margin-top:12px"><div class="prog"><i class="${r.gap===0?'full':''}" style="width:${Math.min(100,(r.proj??r.avail)/(r.req||1)*100)}%"></i></div><div class="xs mut" style="margin-top:4px">${B0(r.proj??r.avail)} of ${B0(r.req)} BHD needed${r.buffer?' (incl. '+B0(r.buffer)+' buffer)':''}</div></div>`:''}</div></div>
+ <section><div class="sec-h"><h2>Route & budget</h2><span class="mut sm">Tap a city to see and add its costs</span></div>
+  <div class="ctry"><div class="ctry-h"><div><b>Whole-trip costs</b><div class="xs mut">International flights, insurance, emergencies, extra luggage</div></div><div class="amt">${B(tl.reduce((a,l)=>a+l.bhd,0))}</div></div><div style="padding:0">${itemList(tl,{trip:t.id},'No whole-trip costs yet.').replace('class="items"','class="items" style="border:0;border-radius:0;border-top:1px solid var(--line)"')}</div>${canW?`<div style="padding:10px 16px;border-top:1px solid var(--line)"><button class="btn ghost sm" data-act="addLine" data-lvl="trip">+ Add whole-trip cost</button></div>`:''}</div>
+  ${route}${canW?`<button class="btn ghost" data-act="addCountry">+ Add a country</button>`:cs.length?'':'<p class="mut sm">No route yet.</p>'}</section>
+ ${r.budget?`<section class="two"><div class="card"><h3 style="margin-bottom:10px">Where the money goes</h3>${bars(cats)}${r.cat.Emergencies<em?`<p class="xs mut" style="margin-top:10px">Tip: an emergency allowance of about ${B0(em)} BHD (${n(S().emergPct)}% of the rest) is a sensible cushion.</p>`:''}</div>
+  <div class="card"><h3 style="margin-bottom:10px">By city</h3>${bars(tripCities(t).map(ci=>({l:ci.name,v:r.ls.filter(l=>l.ci===ci.id).reduce((a,l)=>a+l.bhd,0)})))}<p class="xs mut" style="margin-top:10px">Whole-trip ${B0(tl.reduce((a,l)=>a+l.bhd,0))} and country-wide ${B0(r.ls.filter(l=>l.lvl==='Country').reduce((a,l)=>a+l.bhd,0))} BHD are not in the city bars.</p></div></section>`:''}
+ <section id="afford">${affordHtml(t,P)}</section>`;
+}
+function affordHtml(t,P){
+ const r=P.mine,base=P.plan,o=P.o,s=S(),mx=Math.max(300,Math.ceil((Math.max(n(s.p1Monthly),n(s.p2Monthly),n(o.p1m),n(o.p2m),typeof base.addM==='number'?base.addM+n(s.p1Monthly):0))*2/50)*50);
+ const sp=forecast(P);const changed=has(o.p1m)||has(o.p2m)||has(o.dep)||has(o.pref);
+ const incGap=Math.max(0,r.req+r.budget*.1-(r.proj||0)),den=r.sh*r.c1+(1-r.sh)*r.c2;
+ return `<div class="sec-h"><div><h2>Can we afford it?</h2><p class="mut sm" style="margin:2px 0 0">Move the sliders to try other plans. They only change what you see on this device.</p></div>${changed?`<button class="btn sm" data-act="resetPlan">Back to our real plan</button>`:''}</div>
+ <div class="two"><div class="card"><div class="slider"><label for="sl_p1m">${PN('p1')} saves per month</label><output>${B0(r.p1m)} BHD</output><input type="range" id="sl_p1m" data-pl="p1m" min="0" max="${mx}" step="5" value="${r.p1m}"></div>
+  <div class="slider"><label for="sl_p2m">${PN('p2')} saves per month</label><output>${B0(r.p2m)} BHD</output><input type="range" id="sl_p2m" data-pl="p2m" min="0" max="${mx}" step="5" value="${r.p2m}"></div>
+  <div class="fld"><label for="sl_dep">Departure date</label><input type="date" id="sl_dep" data-pl="dep" value="${r.dep?iso(r.dep):''}"></div>
+  <div class="fld"><label for="sl_pref">If we need more, split the extra</label><select id="sl_pref" data-pl="pref">${PREFS.map(p=>`<option${p===(o.pref||s.alloc)?' selected':''}>${esc(p)}</option>`).join('')}</select></div>
+  <div class="soft" style="margin-top:6px">${pill(r.status)}<p style="margin:8px 0 0;font-weight:600">${verdictLine(r)}</p>${typeof r.add1==='number'&&r.addM>0?`<p class="sm" style="margin:6px 0 0">${PN('p1')}: ${B(r.p1m+r.add1)}/month (+${B(r.add1)}) · ${PN('p2')}: ${B(r.p2m+r.add2)}/month (+${B(r.add2)})</p>`:''}</div></div>
+  <div class="card">${legend(sp.series)}${fig('aff',sp,280)}</div></div>
+ <div class="card" style="margin-top:16px"><div class="qa">
+  ${[['Will we afford it by '+fds(r.dep)+'?',r.status==='Affordable'?'Yes.':r.status.startsWith('Shortfall')?'Not on this plan.':esc(r.status)],
+   ['How much will we have?',r.dep?`${B(r.proj)} BHD: ${B(r.avail)} available now + ${r.c1} × ${B(r.p1m)} from ${PN('p1')} + ${r.c2} × ${B(r.p2m)} from ${PN('p2')}.`:'Set a departure date first.'],
+   ['What does it cost?',`${B(r.budget)} BHD budget${r.buffer?' + '+B(r.buffer)+' buffer':''} = ${B(r.req)} BHD needed.`],
+   ['How much are we missing?',r.gap?B(r.gap)+' BHD.':'Nothing.'],
+   ['How much extra each month?',!r.gap?'Nothing extra.':typeof r.addM==='number'?`${B(r.addM)} BHD in total.`:'Monthly savings can\'t help: no saving dates are left before departure.'],
+   ['Or a one-time top-up?',r.gap?`${B(r.gap)} BHD now closes the gap.`:'Not needed.'],
+   ['If the budget rises 10%?',`The gap becomes ${B(incGap)} BHD${incGap&&den?', or '+B(ceil3(incGap/den))+' extra per month':''}.`],
+   ['When could we afford it on this plan?',r.earliest instanceof Date?fd(r.earliest):esc(r.earliest||'–')]].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}
+ </div></div>`;
+}
+function vCity(id){
+ const ci=byId('cities',id),co=ci&&byId('countries',ci.country),t=co&&byId('trips',co.trip);
+ if(!t)return `<a class="back" href="#home">‹ All trips</a><div class="card"><h2>City not found</h2></div>`;
+ const ls=tripLines(t.id).filter(l=>l.ci===id),tot=ls.reduce((a,l)=>a+l.bhd,0),nn=nightsOf(ci),c=ccyOf(ci),r=rate(c);
+ const sibs=tripCities(t),i=sibs.findIndex(x=>x.id===id);
+ return `<a class="back" href="#trip/${esc(t.id)}">‹ ${esc(t.name)}</a>
+ <div class="row sp" style="align-items:end"><div><span class="xs mut">${esc(co.name)}</span><h1>${esc(ci.name)}</h1><p class="mut" style="margin:6px 0 0">${fd(pd(ci.arr))} – ${fd(pd(ci.dep))}${nn!=null?' · '+nn+' nights · '+(nn+1)+' days':''} · ${esc(c||'No currency')}${r?` (1 ${esc(c)} = ${r} BHD)`:c?' · <span style="color:var(--bad)">rate missing</span>':''}</p></div>
+ <div style="text-align:right"><div class="xs mut">City total</div><div class="disp" style="font-size:30px;font-weight:800">${B(tot)}</div>${nn!=null&&tot?`<div class="xs mut">${B0(tot/(nn+1))} BHD per day</div>`:''}</div></div>
+ ${canW?`<div class="row" style="margin:14px 0 4px"><button class="btn pri" data-act="addLine" data-lvl="city">+ Add expense</button><button class="btn sm" data-act="editCity">Edit city</button></div>`:''}
+ <section style="margin-top:16px">${itemList(ls,{},'No expenses for '+ci.name+' yet. Start with the hotel and daily food.')}</section>
+ <div class="row sp" style="margin-top:18px">${i>0?`<a class="btn sm" href="#city/${esc(sibs[i-1].id)}">‹ ${esc(sibs[i-1].name)}</a>`:'<span></span>'}${i<sibs.length-1?`<a class="btn sm" href="#city/${esc(sibs[i+1].id)}">${esc(sibs[i+1].name)} ›</a>`:''}</div>`;
+}
+function vCountry(id){
+ const co=byId('countries',id),t=co&&byId('trips',co.trip);
+ if(!t)return `<a class="back" href="#home">‹ All trips</a><div class="card"><h2>Country not found</h2></div>`;
+ const all=tripLines(t.id),cl=all.filter(l=>l.lvl==='Country'&&l.co===id),cis=countryCities(co);
+ const tot=all.filter(l=>l.co===id).reduce((a,l)=>a+l.bhd,0);
+ return `<a class="back" href="#trip/${esc(t.id)}">‹ ${esc(t.name)}</a>
+ <div class="row sp" style="align-items:end"><div><h1>${esc(co.name)}</h1><p class="mut" style="margin:6px 0 0">${esc(co.ccy||'No currency')}${rate(co.ccy)?` · 1 ${esc(co.ccy)} = ${rate(co.ccy)} BHD`:co.ccy?' · <span style="color:var(--bad)">rate missing</span>':''}</p></div><div style="text-align:right"><div class="xs mut">Country total</div><div class="disp" style="font-size:30px;font-weight:800">${B(tot)}</div></div></div>
+ ${canW?`<div class="row" style="margin:14px 0 4px"><button class="btn pri" data-act="addLine" data-lvl="country">+ Add country-wide cost</button><button class="btn sm" data-act="editCountry">Edit country</button></div>`:''}
+ <section style="margin-top:16px"><h3 style="margin-bottom:8px">Country-wide costs</h3><p class="mut sm" style="margin-top:0">Visas, domestic flights, rail passes, SIM cards: things not tied to one city.</p>${itemList(cl,{},'No country-wide costs yet.')}</section>
+ <section><h3 style="margin-bottom:8px">Cities</h3><div class="ctry">${cis.map((ci,i)=>{const ls=all.filter(l=>l.ci===ci.id);return `<a class="stop ${i===cis.length-1?'last':''}" href="#city/${esc(ci.id)}"><span class="ln"></span><span class="dot"></span><div><b>${esc(ci.name)}</b><div class="xs mut">${fds(pd(ci.arr))} – ${fds(pd(ci.dep))}</div>${catBar(ls)}</div><div class="amt">${B(ls.reduce((a,l)=>a+l.bhd,0))} ›</div></a>`}).join('')||'<div class="empty">No cities yet.</div>'}${canW?`<div style="padding:10px 16px;border-top:1px solid var(--line)"><button class="btn ghost sm" data-act="addCity" data-co="${esc(id)}">+ Add city</button></div>`:''}</div></section>`;
+}
+function vCompare(){
+ const sv=sav();let all=trips().map(t=>calc(t,{sv}));
+ const inc=all.filter(c=>filt==='All'||(filt==='Exclude Rejected'&&c.t.status!=='Rejected')||(filt==='Shortlisted & Selected'&&['Shortlisted','Selected'].includes(c.t.status)));
  const BIG=9e15,key=c=>({total:c.budget||BIG,pp:c.budget?c.pp:BIG,pday:c.budget&&c.pday?c.pday:BIG,earliest:c.earliest instanceof Date?+c.earliest:BIG,gap:c.budget&&c.gap!=null?c.gap:BIG,fit:!c.budget?3e15:c.gap==null?2e15:c.gap>0?1e15+c.gap:c.surplus})[sortBy];
  inc.sort((a,b)=>key(a)-key(b));
- const wb=inc.filter(c=>c.budget>0),cheap=wb.slice().sort((a,b)=>a.budget-b.budget)[0],dear=wb.slice().sort((a,b)=>b.budget-a.budget)[0];
- const fit=wb.filter(c=>c.gap===0).sort((a,b)=>a.surplus-b.surplus)[0];
- const nm=c=>esc(c?.t.name||c?.t.code||'–');
- const cats=CATS.map(c=>({l:c,v:r.cat[c]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
- return `<div class="verdict"><div>${pill(r.status)}<h2 class="big">${head}</h2><p class="note" style="margin:0">${planAnswer(P)}</p></div>
- <div class="figs"><div class="fig4"><span>Trip budget + buffer</span><b>${B(r.req)}</b></div><div class="fig4"><span>Projected by departure</span><b>${B(r.proj)}</b></div><div class="fig4 hl"><span>Funding gap</span><b>${B(r.gap)}</b></div><div class="fig4"><span>Extra per month needed</span><b>${typeof r.addM==='number'?B(r.addM):'n/a'}</b><span>${typeof r.add1==='number'&&r.addM>0?`${PN('p1')} +${B(r.add1)} · ${PN('p2')} +${B(r.add2)}`:''}</span></div></div></div>
- <div class="card" style="padding:12px 16px">${legend(sp.series)}${fig('dash',sp,360)}<p class="note" style="margin:4px 0 0">Month-end savings for the next 24 months under three contribution plans. Scenario 2 and 3 amounts are set on the Affordability tab.</p></div>
- ${kpiSav(sv,s)}
- <section><div class="kpis">
-  <div class="kpi"><span>Trip proposals</span><b>${st.trips.length}</b></div>
-  <div class="kpi"><span>Cheapest proposal</span><b>${nm(cheap)}</b><span>${cheap?B(cheap.budget)+' BHD':''}</span></div>
-  <div class="kpi"><span>Most expensive</span><b>${nm(dear)}</b><span>${dear?B(dear.budget)+' BHD':''}</span></div>
-  <div class="kpi"><span>Best financial fit</span><b>${fit?nm(fit):'None affordable yet'}</b><span>${fit?'Affordable with smallest surplus ('+B(fit.surplus)+')':''}</span></div>
-  <div class="kpi"><span>Departure</span><b>${fd(r.dep)}</b><span>${r.dep&&r.dep>asOf()?Math.round((r.dep-asOf())/864e5)+' days away':''}</span></div>
- </div></section>
- <section><div class="sechd"><div><h2>Compare proposals</h2><p class="note" style="margin:0">Cheapest is not always the best fit: best fit is the trip you can afford by its date with the least to spare.</p></div>
- <div class="toolbar"><label class="note" for="sortBy">Sort</label><select id="sortBy">${[['total','Cheapest total trip'],['pp','Cheapest per person'],['pday','Cheapest per day'],['earliest','Earliest affordable date'],['gap','Lowest funding gap'],['fit','Best fit within budget']].map(([a,b])=>`<option value="${a}"${a===sortBy?' selected':''}>${b}</option>`).join('')}</select>
- <label class="note" for="filt">Show</label><select id="filt">${['All proposals','Exclude Rejected','Shortlisted & Selected','Planning only','Shortlisted only','Selected only'].map(o=>`<option${o===filt?' selected':''}>${o}</option>`).join('')}</select></div></div>
- <div class="scroll"><table><thead><tr><th>#</th><th>Trip</th><th>Status</th><th>Departure</th><th class="num">Days</th><th class="num">Countries</th><th class="num">Cities</th><th class="num">Total</th><th class="num">Per person</th><th class="num">Per day</th><th class="num">Intl flights</th><th class="num">Hotels</th><th class="num">Food</th><th class="num">Available</th><th class="num">Projected</th><th class="num">Required</th><th class="num">Gap</th><th class="num">Extra/month</th><th>Earliest affordable</th><th>Affordability</th></tr></thead><tbody>
- ${inc.map((c,i)=>`<tr class="${c.t.id===t.id?'hl':''}"><td>${i+1}</td><td style="white-space:nowrap"><b>${esc(c.t.code||'')}</b> ${esc(c.t.name||'')}</td><td>${esc(c.t.status||'')}</td><td style="white-space:nowrap">${fd(c.dep)}</td><td class="num">${c.days??'–'}</td><td class="num">${c.countries}</td><td class="num">${c.cities}</td><td class="num">${B(c.budget)}</td><td class="num">${B(c.pp)}</td><td class="num">${B(c.pday)}</td><td class="num">${B(c.cat['International flights'])}</td><td class="num">${B(c.cat.Hotels)}</td><td class="num">${B(c.cat.Food)}</td><td class="num">${B(c.avail)}</td><td class="num">${B(c.proj)}</td><td class="num">${B(c.req)}</td><td class="num">${B(c.gap)}</td><td class="num">${typeof c.addM==='number'?B(c.addM):'n/a'}</td><td style="white-space:nowrap">${c.earliest instanceof Date?fd(c.earliest):esc(c.earliest||'–')}</td><td>${pill(c.status)}</td></tr>`).join('')||'<tr><td colspan="20" class="note" style="padding:14px">No proposals match this filter.</td></tr>'}
- </tbody></table></div>
- <div class="grid3" style="margin-top:16px">${['budget','pp','pday'].map((k,j)=>`<div class="card"><h3>${['Total cost','Cost per person','Cost per day'][j]} (BHD)</h3>${bars(inc.filter(c=>c.budget>0).map(c=>({l:c.t.name||c.t.code,v:c[k]||0,hl:c.t.id===t.id})),B0)}</div>`).join('')}</div></section>
- <section class="grid2"><div class="card"><h3>${name}: budget by category (BHD)</h3>${bars(cats.map(c=>({l:c.l,v:c.v})))}</div>
- <div class="card"><h3>Savings vs required (BHD)</h3>${bars([{l:'Available now',v:r.avail},{l:'Projected by departure',v:r.proj||0},{l:'Required savings',v:r.req,hl:1}])}<p class="note">${r.earliest instanceof Date?'At the current plan, savings reach the requirement around '+fd(r.earliest)+'.':esc(r.earliest||'')}</p></div></section>`;
+ const wb=inc.filter(c=>c.budget>0),cheap=wb.slice().sort((a,b)=>a.budget-b.budget)[0],fit=wb.filter(c=>c.gap===0).sort((a,b)=>a.surplus-b.surplus)[0];
+ const tag=c=>(c===cheap?'<span class="pill neu">Cheapest</span> ':'')+(c===fit?'<span class="pill ok">Best fit</span>':'');
+ return `<h1>Compare trips</h1><p class="mut" style="margin:6px 0 16px">The cheapest trip isn't always the best fit. Best fit is the one you can afford by its date with the least money left unused.</p>
+ <div class="two" style="margin-bottom:16px"><div class="card"><span class="xs mut">CHEAPEST</span><h3>${esc(cheap?.t.name||'–')}</h3><p class="mut sm" style="margin:4px 0 0">${cheap?B0(cheap.budget)+' BHD · '+B0(cheap.pp)+' per person':''}</p></div><div class="card"><span class="xs mut">BEST FIT</span><h3>${esc(fit?.t.name||'None affordable yet')}</h3><p class="mut sm" style="margin:4px 0 0">${fit?'Affordable by '+fds(fit.dep)+' with '+B0(fit.surplus)+' BHD to spare':'No proposal is fully covered by its departure date yet.'}</p></div></div>
+ <div class="row" style="margin-bottom:12px"><label class="sm mut" for="cmpSort">Sort by</label><select id="cmpSort" style="width:auto">${[['total','Cheapest total'],['pp','Cheapest per person'],['pday','Cheapest per day'],['earliest','Earliest affordable'],['gap','Smallest gap'],['fit','Best fit']].map(([a,b])=>`<option value="${a}"${a===sortBy?' selected':''}>${b}</option>`).join('')}</select>
+ <label class="sm mut" for="cmpFilt">Show</label><select id="cmpFilt" style="width:auto">${['All','Exclude Rejected','Shortlisted & Selected'].map(o=>`<option${o===filt?' selected':''}>${o}</option>`).join('')}</select></div>
+ <div class="scroll"><table><thead><tr><th>Trip</th><th>Departure</th><th class="n">Days</th><th class="n">Cities</th><th class="n">Total</th><th class="n">Per person</th><th class="n">Per day</th><th class="n">Flights</th><th class="n">Hotels</th><th class="n">Food</th><th class="n">Will have</th><th class="n">Gap</th><th class="n">Extra/month</th><th>Affordable from</th><th>Status</th></tr></thead><tbody>
+ ${inc.map(c=>`<tr class="${c.t.status==='Selected'?'me':''}"><td><a href="#trip/${esc(c.t.id)}"><b>${esc(c.t.name||c.t.code)}</b></a> ${tag(c)}</td><td>${fds(c.dep)}</td><td class="n">${c.days??'–'}</td><td class="n">${c.cities}</td><td class="n"><b>${B0(c.budget)}</b></td><td class="n">${B0(c.pp)}</td><td class="n">${B0(c.pday)}</td><td class="n">${B0(c.cat['International flights']+c.cat['Domestic flights'])}</td><td class="n">${B0(c.cat.Hotels)}</td><td class="n">${B0(c.cat.Food)}</td><td class="n">${B0(c.proj)}</td><td class="n">${B0(c.gap)}</td><td class="n">${typeof c.addM==='number'?B0(c.addM):'n/a'}</td><td>${c.earliest instanceof Date?fds(c.earliest):esc(c.earliest||'–')}</td><td>${pill(c.status)}</td></tr>`).join('')||'<tr><td colspan="15" class="mut">No trips match.</td></tr>'}</tbody></table></div>
+ ${wb.length>1?`<section class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">${[['budget','Total (BHD)'],['pp','Per person'],['pday','Per day']].map(([k,l])=>`<div class="card"><h3 style="margin-bottom:8px">${l}</h3>${bars(wb.map(c=>({l:c.t.name,v:c[k]||0,hl:c===cheap})))}</div>`).join('')}</section>`:''}`;
 }
-function kpiSav(sv,s){return `<section><div class="kpis">
- <div class="kpi"><span>Current travel savings</span><b>${B(sv.cur)}</b><span>Unallocated ${B(sv.unalloc)}</span></div>
- <div class="kpi"><span>Opening balance</span><b>${B(sv.open)}</b><span>${s.openDate?'as at '+fd(pd(s.openDate)):'Date not set'}</span></div>
- <div class="kpi"><span>${PN('p1')} contributions</span><b>${B(sv.p1)}</b><span>since opening</span></div>
- <div class="kpi"><span>${PN('p2')} contributions</span><b>${B(sv.p2)}</b><span>since opening</span></div>
- <div class="kpi"><span>Combined monthly plan</span><b>${B(n(s.p1Monthly)+n(s.p2Monthly))}</b><span>${B(n(s.p1Monthly))} + ${B(n(s.p2Monthly))}</span></div></div></section>`}
-function planAnswer(P){const r=P.s1;if(r.status==='Affordable')return `Projected savings of ${B(r.proj)} cover the ${B(r.req)} required, leaving ${B(r.surplus)} spare.`;if(r.status.startsWith('Shortfall'))return typeof r.addM==='number'?`Save ${B(r.addM)} more per month in total, or add ${B(r.gap)} once now.`:`No contributions fall before departure: a one-time ${B(r.gap)} closes the gap.`;return 'Finish the budget, dates and savings to get a verdict.'}
-
-function vTrips(){
- const sv=sav(),H=[['','None'],...st.holidays.filter(h=>h.name).map(h=>[h.name,h.name])];
- const cc={};st.trips.forEach(t=>cc[t.code]=(cc[t.code]||0)+1);
- const C={};st.trips.forEach(t=>C[t.id]=calc(t,{sv}));
- const sel=st.trips.filter(t=>t.status==='Selected').length;
- return `<div class="sechd"><div><h2>Trip Portfolio</h2><p class="note" style="margin:0">Every row is an independent proposal with its own dates, budget and forecast. Dates come from the row, or from the travel window when the row's dates are blank.</p></div></div>
- ${sel>1?'<p class="ro">More than one proposal is marked Selected. Keep only one.</p>':''}
- ${grid('trips',trips(),[
-  {k:'code',l:'Trip ID',w:4.5},{k:'name',l:'Proposal name',w:14},{k:'status',l:'Status',t:'sel',opts:()=>STATUSES.map(s=>[s,s]),w:8},
-  {k:'window',l:'Travel window',t:'sel',opts:()=>H,w:10},{k:'dep',l:'Departure',t:'date',w:9},{k:'ret',l:'Return',t:'date',w:9},
-  {k:'travellers',l:'Travellers',t:'num',w:4},{k:'buffer',l:'Buffer BHD',t:'num',w:6},{k:'notes',l:'Notes',w:10},
-  {t:'calc',l:'ID check',f:r=>pill(!r.code?'ID missing':cc[r.code]>1?'Duplicate ID':'OK')},
-  {t:'calc',l:'Days',num:1,f:r=>C[r.id].days??'–'},{t:'calc',l:'Countries',num:1,f:r=>C[r.id].countries},{t:'calc',l:'Cities',num:1,f:r=>C[r.id].cities},
-  {t:'calc',l:'Budget',num:1,f:r=>B(C[r.id].budget)},{t:'calc',l:'Per person',num:1,f:r=>B(C[r.id].pp)},{t:'calc',l:'Per day',num:1,f:r=>B(C[r.id].pday)},
-  {t:'calc',l:'Available',num:1,f:r=>B(C[r.id].avail)},{t:'calc',l:'Projected',num:1,f:r=>B(C[r.id].proj)},{t:'calc',l:'Gap',num:1,f:r=>B(C[r.id].gap)},
-  {t:'calc',l:'Extra/month',num:1,f:r=>{const a=C[r.id].addM;return typeof a==='number'?B(a):esc(a??'–')}},
-  {t:'calc',l:'Affordability',f:r=>pill(C[r.id].status)}],{add:'Add trip proposal',empty:'No proposals yet. Add one, then build its budget.',hl:r=>r.id===selTrip()?.id})}
- <p class="note">Deleting a trip also deletes its countries, cities, budget lines and savings allocations. Other proposals are never touched.</p>`;
-}
-
-function vBudget(){
- const t=selTrip();if(!t)return '<div class="card empty"><h2>No trip yet</h2><p class="note">Add a proposal on the Trip Portfolio first.</p></div>';
- const r=calc(t),cos=ord(st.countries.filter(c=>c.trip===t.id)),cis=ord(st.cities.filter(ci=>cos.some(c=>c.id===ci.country)));
- const cur=[['','Default'],...st.currencies.filter(c=>c.code).map(c=>[c.code,c.code])];
- const coO=[['','Choose country'],...cos.map(c=>[c.id,c.name||'Unnamed'])];
- const cityTot={},coTot={},coLvl={},ciCat={};
- r.ls.forEach(l=>{if(l.ci){cityTot[l.ci]=(cityTot[l.ci]||0)+l.bhd;ciCat[l.ci]=ciCat[l.ci]||{};ciCat[l.ci][l.cat]=(ciCat[l.ci][l.cat]||0)+l.bhd}if(l.co){coTot[l.co]=(coTot[l.co]||0)+l.bhd;if(l.lvl==='Country')coLvl[l.co]=(coLvl[l.co]||0)+l.bhd}});
- const lvl={};CATS.forEach(c=>lvl[c]={Trip:0,Country:0,City:0});r.ls.forEach(l=>{if(lvl[l.cat])lvl[l.cat][l.lvl]+=l.bhd});
- const tl=k=>CATS.reduce((a,c)=>a+lvl[c][k],0);
- const nights=ci=>{const a=pd(ci.arr),d=pd(ci.dep);return a&&d&&d>=a?Math.round((d-a)/864e5):null};
- const emerg=n(S().emergPct)/100*(r.budget-r.cat.Emergencies);
- const coName=id=>byId('countries',id)?.name||'';
- return `<div class="sechd"><div><h2>Budget Builder · ${esc(t.name||t.code)}</h2><p class="note" style="margin:0">One trip → countries → cities → budget lines. Each line is counted once, at the trip, country or city it is attached to. Switch trip with the picker at the top.</p></div></div>
- <div class="kpis"><div class="kpi"><span>Trip total</span><b>${B(r.budget)}</b></div><div class="kpi"><span>Per person (${r.trav})</span><b>${B(r.pp)}</b></div><div class="kpi"><span>Per day (${r.days??'?'} days)</span><b>${B(r.pday)}</b></div><div class="kpi"><span>Lines with issues</span><b>${r.issues}</b></div><div class="kpi"><span>Emergency allowance</span><b>${pill(r.budget===0?'':r.cat.Emergencies>=emerg?'OK':'Below '+n(S().emergPct)+'% suggestion')}</b><span>Suggested ${B(emerg)}</span></div></div>
- <section><h3>A · Countries</h3>${grid('countries',cos,[{k:'name',l:'Country',w:10},{k:'ccy',l:'Currency',t:'sel',opts:()=>cur,w:6},
-  {t:'calc',l:'Rate to BHD',num:1,f:c=>{const x=rate(c.ccy);return c.ccy?(x?x.toFixed(6):pill('Missing rate')):pill('Currency missing')}},
-  {t:'calc',l:'Cities',num:1,f:c=>cis.filter(ci=>ci.country===c.id).length},{t:'calc',l:'Country-level',num:1,f:c=>B(coLvl[c.id]||0)},{t:'calc',l:'City-level',num:1,f:c=>B((coTot[c.id]||0)-(coLvl[c.id]||0))},{t:'calc',l:'Country total',num:1,f:c=>`<b>${B(coTot[c.id]||0)}</b>`}],{add:'Add country',empty:'Add each country this trip visits.'})}</section>
- <section><h3>B · Cities</h3>${grid('cities',cis,[{k:'name',l:'City',w:9},{k:'country',l:'Country',t:'sel',opts:()=>coO,w:9},{k:'arr',l:'Arrival',t:'date',w:9},{k:'dep',l:'Departure',t:'date',w:9},{k:'ccy',l:'Currency override',t:'sel',opts:()=>cur,w:6},
-  {t:'calc',l:'Nights',num:1,f:ci=>nights(ci)??'–'},{t:'calc',l:'Days',num:1,f:ci=>nights(ci)==null?'–':nights(ci)+1},{t:'calc',l:'Currency',f:ci=>esc(cityCcy(ci)||'–')},{t:'calc',l:'Rate',num:1,f:ci=>{const x=rate(cityCcy(ci));return x?x.toFixed(6):pill('Missing')}},
-  ...['Hotels','Food','Transportations','Activities'].map(c=>({t:'calc',l:c,num:1,f:ci=>B(ciCat[ci.id]?.[c]||0)})),
-  {t:'calc',l:'City total',num:1,f:ci=>`<b>${B(cityTot[ci.id]||0)}</b>`},{t:'calc',l:'Check',f:ci=>pill(!ci.country?'Country missing':!ci.arr||!ci.dep?'Dates missing':nights(ci)==null?'Departure before arrival':'OK')}],{add:cos.length?'Add city':null,empty:cos.length?'Add the cities in each country.':'Add a country first.'})}</section>
- <section><h3>C · Budget lines</h3><p class="note">Trip-level: leave Country and City blank. Country-level: pick a country. City-level: pick a city. Use Qty × Unit cost, or just the Estimated total. Currency defaults to the city or country currency.</p>
- ${grid('lines',ord(r.ls.map(l=>l.raw)),[{k:'cat',l:'Category',t:'sel',opts:()=>[['','Choose'],...CATS.map(c=>[c,c])],w:11},{k:'desc',l:'Description',w:12},
-  {k:'country',l:'Country',t:'sel',opts:()=>[['','Trip-level'],...cos.map(c=>[c.id,c.name||'Unnamed'])],w:8},
-  {k:'city',l:'City',t:'sel',opts:l=>[['',''],...cis.filter(ci=>!l.country||ci.country===l.country).map(ci=>[ci.id,(ci.name||'Unnamed')+' · '+coName(ci.country)])],w:10},
-  {k:'qty',l:'Qty',t:'num',w:4},{k:'unit',l:'Unit cost',t:'num',w:6},{k:'total',l:'Estimated total',t:'num',w:7},{k:'ccy',l:'Currency',t:'sel',opts:()=>cur,w:6},
-  {t:'calc',l:'Level',f:l=>line(l).lvl},{t:'calc',l:'Ccy used',f:l=>esc(line(l).ccy)},{t:'calc',l:'Rate',num:1,f:l=>{const x=line(l).r;return x?x.toFixed(6):'–'}},
-  {t:'calc',l:'Amount (orig)',num:1,f:l=>line(l).orig.toLocaleString('en-US',{maximumFractionDigits:2})},{t:'calc',l:'Amount BHD',num:1,f:l=>`<b>${B(line(l).bhd)}</b>`},{t:'calc',l:'Check',f:l=>pill(line(l).chk)}],{add:'Add budget line',empty:'No budget lines yet.'})}</section>
- <section><h3>Summary by category and level (BHD)</h3><div class="scroll"><table><thead><tr><th>Category</th><th class="num">Trip-level</th><th class="num">Country-level</th><th class="num">City-level</th><th class="num">Total</th><th class="num">Share</th></tr></thead><tbody>
- ${CATS.map(c=>{const tt=lvl[c].Trip+lvl[c].Country+lvl[c].City;return `<tr><td>${c}</td><td class="calc num">${B(lvl[c].Trip)}</td><td class="calc num">${B(lvl[c].Country)}</td><td class="calc num">${B(lvl[c].City)}</td><td class="calc num"><b>${B(tt)}</b></td><td class="calc num">${r.budget?(tt/r.budget*100).toFixed(1)+'%':'–'}</td></tr>`}).join('')}
- <tr><td><b>Total</b></td><td class="calc num"><b>${B(tl('Trip'))}</b></td><td class="calc num"><b>${B(tl('Country'))}</b></td><td class="calc num"><b>${B(tl('City'))}</b></td><td class="calc num"><b>${B(r.budget)}</b></td><td class="calc num">${r.budget?'100.0%':'–'}</td></tr></tbody></table></div>
- <p class="note">Counted-once check: trip-level ${B(tl('Trip'))} + country totals ${B(Object.values(coTot).reduce((a,b)=>a+b,0))} = ${B(tl('Trip')+Object.values(coTot).reduce((a,b)=>a+b,0))} ${Math.abs(tl('Trip')+Object.values(coTot).reduce((a,b)=>a+b,0)-r.budget)<1e-6?pill('OK'):pill('Mismatch')}</p></section>`;
-}
-
 function vSavings(){
  const sv=sav(),s=S(),a=asOf(),od=sv.od;
+ const x=[],bal=[];for(let k=-23;k<=0;k++){const me=eom(a,k);x.push(me);bal.push(od&&me<od?0:sv.open+st.txns.filter(t=>txOk(t,od,a)&&pd(t.date)<=me).reduce((v,t)=>v+(t.type==='Withdrawal'?-1:1)*n(t.amt),0))}
+ const txs=st.txns.slice().sort((p,q_)=>String(q_.date).localeCompare(String(p.date))||n(q_.o)-n(p.o));
  const months=od?Math.max(1,mon(od,a)+1):1;
- const thisM=who=>st.txns.filter(t=>txCheck(t,od,a)==='OK'&&t.type==='Contribution'&&(t.who||'p1')===who&&pd(t.date)>=new Date(a.getFullYear(),a.getMonth(),1)).reduce((x,t)=>x+n(t.amt),0);
- const x=[],bal=[];
- for(let k=-23;k<=0;k++){const me=eom(a,k);x.push(me);bal.push(od&&me<od?0:sv.open+st.txns.filter(t=>txCheck(t,od,a)==='OK'&&pd(t.date)<=me).reduce((v,t)=>v+(t.type==='Withdrawal'?-1:1)*n(t.amt),0))}
- const tO=[['','—'],...trips().map(t=>[t.id,(t.code||'')+' '+(t.name||'')])];
- return `<div class="sechd"><div><h2>Couple's Savings</h2><p class="note" style="margin:0">Current savings = combined opening balance + later contributions − withdrawals.</p></div></div>
- <div class="grid2"><div class="card"><h3>A · Opening savings balance</h3><p class="note" style="margin-top:0">Your starting position. Don't enter it again as a transaction.</p><div class="form">${fld('openDate','Opening balance date','date')}${fld('openP1',PN('p1')+' opening balance (BHD)','num')}${fld('openP2',PN('p2')+' opening balance (BHD)','num')}<div><label>Combined opening</label><b class="big" style="font-size:24px">${B(sv.open)}</b></div></div></div>
- <div class="card"><h3>B · Expected monthly contributions</h3><p class="note" style="margin-top:0">Used in every forecast. Contribution days are in Settings (currently day ${esc(s.p1Day||'?')} / day ${esc(s.p2Day||'?')}).</p><div class="form">${fld('p1Monthly',PN('p1')+' per month (BHD)','num')}${fld('p2Monthly',PN('p2')+' per month (BHD)','num')}<div><label>Combined per month</label><b class="big" style="font-size:24px">${B(n(s.p1Monthly)+n(s.p2Monthly))}</b></div></div></div></div>
- <section><div class="kpis">
-  <div class="kpi"><span>Current travel savings</span><b>${B(sv.cur)}</b></div><div class="kpi"><span>${PN('p1')} later contributions</span><b>${B(sv.p1)}</b><span>avg ${B(sv.p1/months)}/month</span></div><div class="kpi"><span>${PN('p2')} later contributions</span><b>${B(sv.p2)}</b><span>avg ${B(sv.p2/months)}/month</span></div>
-  <div class="kpi"><span>Total withdrawals</span><b>${B(sv.w)}</b></div><div class="kpi"><span>Average net saving</span><b>${B((sv.p1+sv.p2-sv.w)/months)}</b><span>over ${months} month${months>1?'s':''}</span></div>
-  <div class="kpi"><span>This month</span><b>${B(thisM('p1')+thisM('p2'))}</b><span>${PN('p1')} ${B(thisM('p1'))} · ${PN('p2')} ${B(thisM('p2'))}</span></div>
-  <div class="kpi"><span>Allocated to trips</span><b>${B(sv.alloc)}</b></div><div class="kpi"><span>Unallocated</span><b>${B(sv.unalloc)}</b><span>${sv.unalloc<0?pill('Allocations exceed savings'):''}</span></div></div></section>
- <section class="card" style="padding:12px 16px"><h3>Savings balance, last 24 months (BHD)</h3>${fig('hist',{x,series:[{n:'Closing balance',c:'var(--c1)',v:bal,fill:1,w:3}],label:'Savings history'},260)}</section>
- <section><h3>E · Transactions</h3><p class="note">Amounts are always positive; choose Withdrawal for money taken out. Rows dated before the opening date or in the future are excluded until then.</p>
- ${grid('txns',ord(st.txns).reverse(),[{k:'date',l:'Date',t:'date',w:9},{k:'who',l:'Contributor',t:'sel',opts:()=>[['p1',S().p1Name||'Partner 1'],['p2',S().p2Name||'Partner 2']],w:8},{k:'type',l:'Type',t:'sel',opts:()=>[['Contribution','Contribution'],['Withdrawal','Withdrawal']],w:8},{k:'amt',l:'Amount BHD',t:'num',w:7},{k:'desc',l:'Description',w:12},{k:'trip',l:'Trip (optional)',t:'sel',opts:()=>tO,w:9},{k:'notes',l:'Notes',w:10},{t:'calc',l:'Check',f:t=>pill(txCheck(t,od,a))}],{add:'Add transaction',empty:'No contributions or withdrawals recorded yet.'})}</section>
- <section><h3>F · Allocate savings to a trip</h3><p class="note">A reservation, not a transfer. A trip's available savings = unallocated savings + what is allocated to that trip, so money is never counted toward two proposals.</p>
- ${grid('allocs',ord(st.allocs),[{k:'trip',l:'Trip',t:'sel',opts:()=>tO,w:12},{k:'amt',l:'Amount BHD',t:'num',w:7},{k:'date',l:'Date',t:'date',w:9},{k:'notes',l:'Notes',w:12},{t:'calc',l:'Check',f:x=>pill(!x.trip?'Trip missing':!byId('trips',x.trip)?'Unknown trip':n(x.amt)>0?'OK':'Amount must be > 0')}],{add:'Add allocation'})}</section>`;
+ const pcard=k=>`<div class="card"><span class="xs mut">${PN(k)}</span><div class="disp" style="font-size:26px;font-weight:800">${B(n(s[k==='p1'?'openP1':'openP2'])+sv[k])}</div><p class="sm mut" style="margin:4px 0 0">Opening ${B(n(s[k==='p1'?'openP1':'openP2']))} + saved ${B(sv[k])}<br>Plans ${B(n(s[k+'Monthly']))} a month on day ${esc(s[k+'Day']||'?')} · averaging ${B0(sv[k]/months)}</p></div>`;
+ return `<div class="row sp" style="align-items:end"><div><p class="mut sm" style="margin:0">Total travel savings</p><h1>${B(sv.cur)} <span class="mut" style="font-size:.45em;font-weight:600">BHD</span></h1><p class="mut sm" style="margin:4px 0 0">${B(sv.alloc)} reserved for trips · ${B(sv.unalloc)} free for any trip${sv.w?' · '+B(sv.w)+' withdrawn':''}</p></div>
+ ${canW?`<div class="row"><button class="btn" data-act="tx" data-type="Withdrawal">Withdrawal</button><button class="btn pri" data-act="tx" data-type="Contribution">+ Add contribution</button></div>`:''}</div>
+ ${sv.unalloc<0?'<p class="banner bad" style="margin-top:12px">Reservations are larger than your savings.</p>':''}
+ <section class="two">${pcard('p1')}${pcard('p2')}</section>
+ ${canW?`<p style="margin:10px 0 0"><button class="btn sm" data-act="plan">Edit opening balances & monthly plan</button></p>`:''}
+ <section class="card"><h3>Savings over the last 24 months</h3>${fig('hist',{x,mark:-1,label:'Savings history',series:[{n:'Balance',c:'var(--pri)',v:bal,fill:1,w:3}]},240)}</section>
+ <section class="two"><div><h3 style="margin-bottom:8px">History</h3><div class="items">${txs.map(t=>{const ok=txOk(t,od,a);return `<div class="item ${canW?'ed':''}" ${canW?`data-edit-tx="${esc(t.id)}" role="button" tabindex="0"`:''}><i class="cdot" style="background:${t.type==='Withdrawal'?'var(--bad)':t.who==='p2'?'var(--acc)':'var(--pri)'}"></i><div><div>${t.type==='Withdrawal'?'Withdrawal':'Contribution'} · ${PN(t.who)}</div><div class="sub">${fd(pd(t.date))}${t.desc?' · '+esc(t.desc):''}${ok?'':' · not counted yet'}</div></div><div class="amt" style="${t.type==='Withdrawal'?'color:var(--bad)':''}">${t.type==='Withdrawal'?'−':'+'}${B(n(t.amt))}</div></div>`}).join('')||'<div class="empty">No contributions recorded yet. Your opening balance already counts.</div>'}</div></div>
+ <div><div class="row sp" style="margin-bottom:8px"><h3>Reserved for trips</h3>${canW?'<button class="btn sm" data-act="alloc">+ Reserve</button>':''}</div><div class="items">${ord(st.allocs).map(al=>`<div class="item ${canW?'ed':''}" ${canW?`data-edit-alloc="${esc(al.id)}" role="button" tabindex="0"`:''}><i class="cdot" style="background:var(--acc)"></i><div><div>${esc(byId('trips',al.trip)?.name||'Deleted trip')}</div><div class="sub">${al.date?fd(pd(al.date)):''}${al.notes?' · '+esc(al.notes):''}</div></div><div class="amt">${B(n(al.amt))}</div></div>`).join('')||'<div class="empty">Nothing reserved. All savings count for every trip.</div>'}</div></div></section>`;
 }
-
-function vAfford(){
- const t=selTrip();
- const hols=`<section><h3>Public holidays & preferred travel periods</h3><p class="note">Enter confirmed dates only. Pick a period as a trip's travel window here or on the Trip Portfolio.</p>${grid('holidays',ord(st.holidays),[{k:'name',l:'Period name',w:14},{k:'start',l:'Start',t:'date',w:9},{k:'end',l:'End',t:'date',w:9},{k:'notes',l:'Notes',w:14},{t:'calc',l:'Days',num:1,f:h=>{const a=pd(h.start),b=pd(h.end);return a&&b&&b>=a?Math.round((b-a)/864e5)+1:'–'}},{t:'calc',l:'Timing',f:h=>pill(!h.start||!h.end?'Dates missing':pd(h.end)<pd(h.start)?'End before start':pd(h.start)<=asOf()?'Past / started':'OK')}],{add:'Add period'})}</section>`;
- if(!t)return '<div class="card empty"><h2>No trip yet</h2><p class="note">Add a proposal on the Trip Portfolio first.</p></div>'+hols;
- const P=planOf(t),r=P.s1,s=S(),id=t.id;
- const incGap=Math.max(0,r.req+r.budget*P.inc/100-(r.proj||0)),den=r.sh*r.c1+(1-r.sh)*r.c2;
- const warn=[];if(!s.p1Day||!s.p2Day)warn.push('A contribution day is missing in Settings.');if(n(s.p1Monthly)+n(s.p2Monthly)===0)warn.push('No monthly contributions planned (Savings tab).');if(r.issues)warn.push(r.issues+' budget line(s) have missing rates or other issues.');if(!s.openDate)warn.push('Opening balance date not set.');
- const sp=forecastSpec(P);
- const A=[['Will we afford this trip by our departure date?',r.status==='Affordable'?`Yes. Projected ${B(r.proj)} by ${fd(r.dep)} covers the ${B(r.req)} required (surplus ${B(r.surplus)}).`:r.status.startsWith('Shortfall')?`No. On the current plan you will be ${B(r.gap)} short on ${fd(r.dep)}.`:'Cannot assess yet: '+r.status],
- ['How much will we have saved by then?',r.dep?`${B(r.proj)} = ${B(r.avail)} available now + ${r.c1} × ${B(r.p1m)} (${PN('p1')}) + ${r.c2} × ${B(r.p2m)} (${PN('p2')}).`:'Set a departure date.'],
- ['How much will the trip cost?',`${B(r.budget)} budget + ${B(r.buffer)} buffer = ${B(r.req)} required (${B(r.pp)} per person).`],
- ['How much are we missing?',r.gap?B(r.gap)+' BHD.':'Nothing.'],
- ['Do we need to increase monthly contributions?',!r.gap?'No, current contributions are enough.':typeof r.addM==='number'?'Yes.':'Monthly increases cannot help: no contribution dates remain before departure.'],
- ['How much extra every month?',!r.gap?'Nothing extra.':typeof r.addM==='number'?`${B(r.addM)} per month in total (new combined ${B(r.p1m+r.p2m+r.addM)}).`:'n/a'],
- ['How much should each partner contribute?',typeof r.add1==='number'?`${PN('p1')}: ${B(r.p1m+r.add1)}/month (+${B(r.add1)}). ${PN('p2')}: ${B(r.p2m+r.add2)}/month (+${B(r.add2)}). Split: ${esc(P.o.pref||s.alloc)}.`:'n/a'],
- ['Can a one-time contribution close the gap?',r.gap?`Yes: ${B(r.gap)} added now closes it.`:'Not needed.'],
- ['If we keep current contributions?',`Scenario 1: ${B(P.s1.proj)} vs ${B(r.req)} → ${P.s1.gap?'short '+B(P.s1.gap):'affordable'}.`],
- ['If we increase contributions?',`Scenario 2 (${B(P.s2.p1m)} + ${B(P.s2.p2m)} per month): ${B(P.s2.proj)} → ${P.s2.gap?'short '+B(P.s2.gap):'affordable'}.`],
- ['If the budget rises by '+P.inc+'%?',`+${B(r.budget*P.inc/100)}: the gap becomes ${B(incGap)}${incGap?', needing '+(den?B(ceil3(incGap/den)):'n/a')+' extra per month':', still affordable'}.`]];
- const rows=[['1. Total estimated trip budget',r.budget],['2. Additional savings buffer',r.buffer],['3. Total required savings',r.req],['4. Current available savings',r.avail],[`5. Contributions before departure (${PN('p1')} / ${PN('p2')})`,r.c1+' / '+r.c2],['6. Projected savings by departure',r.proj],['7. Funding surplus / (shortfall)',r.surplus],['8. Required combined monthly contribution',typeof r.addM==='number'?r.p1m+r.p2m+r.addM:'n/a'],['9. Current combined monthly contribution',r.p1m+r.p2m],['10. Additional monthly savings required',r.addM],[`11. Additional from ${PN('p1')}`,r.add1??'n/a'],[`12. Additional from ${PN('p2')}`,r.add2??'n/a'],['13. Alternative one-time contribution',r.gap],['14. Affordability status',null]];
- const sc=[['Current savings',x=>B(x.avail)],[`${PN('p1')} monthly`,x=>B(x.p1m)],[`${PN('p2')} monthly`,x=>B(x.p2m)],['Combined monthly',x=>B(x.p1m+x.p2m)],['One-time contribution',x=>B(x.once)],['Projected by departure',x=>'<b>'+B(x.proj)+'</b>'],['Required savings',x=>B(x.req)],['Funding gap',x=>'<b>'+B(x.gap)+'</b>'],['Status',x=>pill(x.budget&&x.dep?(x.gap?'Shortfall':'Affordable'):'n/a')]];
- return `<div class="verdict"><div>${pill(r.status)}<h2 class="big">${esc(t.name||t.code)}</h2><p class="note" style="margin:0">${planAnswer(P)}</p>${warn.length?`<p class="ro" style="margin-top:10px">${warn.map(esc).join(' ')}</p>`:''}</div>
- <div class="figs"><div class="fig4"><span>Departure</span><b>${fd(r.dep)}</b></div><div class="fig4"><span>Required</span><b>${B(r.req)}</b></div><div class="fig4"><span>Projected</span><b>${B(r.proj)}</b></div><div class="fig4 hl"><span>Gap</span><b>${B(r.gap)}</b></div></div></div>
- <div class="card"><h3>A · Inputs for this trip</h3><p class="note" style="margin-top:0">Blank uses the shared plan. These test values stay on this device only; trips, budgets and savings are shared.</p><div class="form">
- ${pfld(id,'win','Travel window','sel',st.holidays.filter(h=>h.name).map(h=>[h.name,h.name]),t.window?'Trip default ('+t.window+')':'Trip default')}
- ${pfld(id,'dep','Desired departure','date')}${pfld(id,'ret','Expected return','date')}${pfld(id,'avail','Available savings (BHD)','num',null,B(calc(t).avail))}
- ${pfld(id,'p1m',PN('p1')+' monthly (BHD)','num',null,B(n(s.p1Monthly)))}${pfld(id,'p2m',PN('p2')+' monthly (BHD)','num',null,B(n(s.p2Monthly)))}
- ${pfld(id,'one1',PN('p1')+' one-time (Scenario 3)','num',null,'0')}${pfld(id,'one2',PN('p2')+' one-time (Scenario 3)','num',null,'0')}
- ${pfld(id,'buffer','Additional buffer (BHD)','num',null,B(calc(t).buffer))}${pfld(id,'pref','Split of any extra saving','sel',PREFS.map(p=>[p,p]),'Default ('+s.alloc+')')}
- ${pfld(id,'custom','Custom: '+PN('p1')+' share %','num',null,String(s.customP1))}${pfld(id,'s2p1','Scenario 2: '+PN('p1')+' new monthly','num',null,'Amount that closes the gap')}${pfld(id,'s2p2','Scenario 2: '+PN('p2')+' new monthly','num',null,'Amount that closes the gap')}${pfld(id,'inc','Budget increase test %','num',null,'10')}</div>
- <div style="margin-top:10px"><button data-reset="${esc(id)}">Reset test inputs</button></div></div>
- <section class="grid2"><div><h3>B · Calculations</h3><div class="scroll"><table><tbody>${rows.map(([l,v])=>`<tr><td>${l}</td><td class="calc num">${v===null?pill(r.status):typeof v==='number'?B(v):esc(v??'–')}</td></tr>`).join('')}
- <tr><td>Earliest date savings reach requirement</td><td class="calc num">${r.earliest instanceof Date?fd(r.earliest):esc(r.earliest||'–')}</td></tr></tbody></table></div></div>
- <div><h3>D · Three scenarios</h3><div class="scroll"><table><thead><tr><th></th><th class="num">1 · Current</th><th class="num">2 · Increased</th><th class="num">3 · One-time</th></tr></thead><tbody>${sc.map(([l,f])=>`<tr><td>${l}</td>${[P.s1,P.s2,P.s3].map(x=>`<td class="calc num">${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
- <div class="card" style="margin-top:12px;padding:10px 14px">${legend(sp.series)}${fig('aff',sp,260)}</div></div></section>
- <section><h3>C · Answers</h3><div class="qa">${A.map(([q,a])=>`<div>${esc(q)}</div><div>${a}</div>`).join('')}</div></section>${hols}`;
-}
-
 function scen(sc){
  const base=byId('trips',sc.trip);if(!base)return null;const src=byId('trips',sc.mix)||base,sv=sav(),bc=calc(base,{sv}),srcC=calc(src,{sv});
  const g=c=>srcC.cat[c]||0,fl=g('International flights')+g('Domestic flights'),ho=g('Hotels'),ot=g('Transportations')+g('Activities')+g('Food'),em=g('Emergencies'),rest=srcC.budget-fl-ho-ot-em;
- const fs=srcC.budget?srcC.ls.filter(l=>l.ccy!=='BHD').reduce((a,l)=>a+l.bhd,0)/srcC.budget:0,fx=1+n(sc.fx)/100*fs;
+ const fsh=srcC.budget?srcC.ls.filter(l=>l.ccy!=='BHD').reduce((a,l)=>a+l.bhd,0)/srcC.budget:0,fx=1+n(sc.fx)/100*fsh;
  const od=srcC.days,sd=has(sc.days)?n(sc.days):od,df=od&&sd?sd/od:1;
  const budget=(fl*(1+n(sc.fl)/100)+ho*(1+n(sc.ho)/100)*df+ot*df+rest)*fx+(has(sc.em)?n(sc.em):em*fx);
- const fake={...base,id:'__s'};
  const r=calc(base,{sv,dep:pd(sc.dep)||bc.dep,ret:null,p1m:sc.p1m,p2m:sc.p2m,once:sc.once,buffer:bc.buffer});
  const req=budget+bc.buffer,proj=r.dep?r.avail+r.once+r.p1m*r.c1+r.p2m*r.c2:null,gap=proj==null?null:Math.max(0,req-proj);
  const den=r.sh*r.c1+(1-r.sh)*r.c2,addM=gap==null?null:gap===0?0:den?ceil3(gap/den):'n/a';
  const f1=firstDate(S().p1Day),f2=firstDate(S().p2Day),eff=(f1?r.p1m:0)+(f2?r.p2m:0),fr=r.p1m>0&&f1?(r.p2m>0&&f2?(f1>f2?f1:f2):f1):(r.p2m>0&&f2?f2:null);
  const need=req-r.avail-r.once,earliest=!budget?null:need<=0?asOf():eff<=0||!fr?'Not at this plan':edate(fr,Math.ceil(need/eff)-1);
- const status=!budget?'No budget yet':!r.dep?'Departure date missing':r.dep<=asOf()?'Departure date has passed':gap===0?'Affordable':typeof addM==='number'?'Shortfall - increase monthly savings':'Shortfall - one-time top-up needed';
- return{bc,budget,proj,gap,addM,earliest,status};
+ const status=!budget?'No budget yet':!r.dep?'Departure date missing':r.dep<=asOf()?'Departure date has passed':gap===0?'Affordable':'Shortfall';
+ return{bc,budget,proj,gap,addM,earliest,status,dep:r.dep};
 }
 function vWhatif(){
- const tO=[['','Choose trip'],...trips().map(t=>[t.id,(t.code||'')+' '+(t.name||'')])],mO=[['','Same as base'],...trips().map(t=>[t.id,(t.code||'')+' '+(t.name||'')])];
- const R={};st.scenarios.forEach(s=>R[s.id]=scen(s));
- const v=(s,f)=>R[s.id]?f(R[s.id]):'–',dd=d=>d instanceof Date?fd(d):esc(d||'–');
- const list=ord(st.scenarios).filter(s=>R[s.id]);
- return `<div class="sechd"><div><h2>What-if Scenario Simulator</h2><p class="note" style="margin:0">Each row tests one set of assumptions against a base trip. Blank inputs keep the original. Original budgets and savings are never changed.</p></div></div>
- ${grid('scenarios',ord(st.scenarios),[{k:'name',l:'Scenario',w:11},{k:'trip',l:'Base trip',t:'sel',opts:()=>tO,w:10},{k:'mix',l:'Destination mix from',t:'sel',opts:()=>mO,w:10},{k:'dep',l:'Departure',t:'date',w:9},{k:'days',l:'Days',t:'num',w:4},
-  {k:'fl',l:'Flights %',t:'num',w:4.5},{k:'ho',l:'Hotels %',t:'num',w:4.5},{k:'fx',l:'Exchange rate %',t:'num',w:4.5},{k:'em',l:'Emergency BHD',t:'num',w:6},{k:'p1m',l:PN('p1')+' monthly',t:'num',w:6},{k:'p2m',l:PN('p2')+' monthly',t:'num',w:6},{k:'once',l:'One-time BHD',t:'num',w:6},
-  {t:'calc',l:'Original budget',num:1,f:s=>v(s,x=>B(x.bc.budget))},{t:'calc',l:'Scenario budget',num:1,f:s=>v(s,x=>'<b>'+B(x.budget)+'</b>')},{t:'calc',l:'Difference',num:1,f:s=>v(s,x=>B(x.budget-x.bc.budget))},
-  {t:'calc',l:'Original projected',num:1,f:s=>v(s,x=>B(x.bc.proj))},{t:'calc',l:'Scenario projected',num:1,f:s=>v(s,x=>B(x.proj))},{t:'calc',l:'Original affordable',f:s=>v(s,x=>dd(x.bc.earliest))},{t:'calc',l:'New affordable',f:s=>v(s,x=>dd(x.earliest))},
-  {t:'calc',l:'Original gap',num:1,f:s=>v(s,x=>B(x.bc.gap))},{t:'calc',l:'Scenario gap',num:1,f:s=>v(s,x=>'<b>'+B(x.gap)+'</b>')},{t:'calc',l:'Extra/month',num:1,f:s=>v(s,x=>typeof x.addM==='number'?B(x.addM):esc(x.addM??'–'))},{t:'calc',l:'Status',f:s=>v(s,x=>pill(x.status))}],{add:'Add scenario',empty:'Add a scenario to test a change.'})}
- ${list.length?`<section class="grid2"><div class="card"><h3>Scenario budget vs original (BHD)</h3>${bars(list.flatMap(s=>[{l:(s.name||'Scenario')+' · original',v:R[s.id].bc.budget},{l:(s.name||'Scenario')+' · scenario',v:R[s.id].budget,hl:1}]),B0)}</div><div class="card"><h3>Funding gap by scenario (BHD)</h3>${bars(list.map(s=>({l:s.name||'Scenario',v:R[s.id].gap||0,hl:1})),B0)}</div></section>`:''}
- <section class="card guide"><h3>How each lever works</h3><p class="note">Duration scales Hotels, Food, Transportations and Activities by new days ÷ original days; flights, visas and insurance stay fixed. Exchange rate % applies to the share of the budget priced in foreign currencies (+10% means 10% dearer in BHD). Destination mix takes the budget lines of another proposal and tests them against this trip's savings and date.</p></section>`;
+ const list=ord(st.scenarios).map(s=>({s,r:scen(s)})).filter(x=>x.r);
+ const chg=s=>[s.mix&&'destinations of '+(byId('trips',s.mix)?.name||'?'),s.dep&&'leave '+fds(pd(s.dep)),has(s.days)&&s.days+' days',has(s.fl)&&'flights '+(s.fl>0?'+':'')+s.fl+'%',has(s.ho)&&'hotels '+(s.ho>0?'+':'')+s.ho+'%',has(s.fx)&&'rates '+(s.fx>0?'+':'')+s.fx+'%',has(s.em)&&'emergency '+B0(s.em),has(s.p1m)&&S().p1Name+' '+B0(s.p1m)+'/mo',has(s.p2m)&&S().p2Name+' '+B0(s.p2m)+'/mo',has(s.once)&&'top-up '+B0(s.once)].filter(Boolean).map(esc).join(' · ')||'No changes yet';
+ const dd=d=>d instanceof Date?fds(d):esc(d||'–');
+ return `<div class="row sp" style="align-items:end"><div><h1>What if…</h1><p class="mut" style="margin:6px 0 0">Test a change without touching the real trip: dearer hotels, a different date, saving more, a shorter trip.</p></div>${canW?'<button class="btn pri" data-act="scen">+ New what-if</button>':''}</div>
+ <section class="passes">${list.map(({s,r})=>`<div class="card ${canW?'item ed':''}" style="display:block" ${canW?`data-edit-scen="${esc(s.id)}" role="button" tabindex="0"`:''}><div class="row sp"><div><span class="xs mut">${esc(byId('trips',s.trip)?.name||'')}</span><h3>${esc(s.name||'What-if')}</h3></div>${pill(r.status)}</div><p class="sm mut" style="margin:6px 0 12px">${chg(s)}</p>
+  <div class="scroll" style="border:0"><table><thead><tr><th></th><th class="n">Original</th><th class="n">What-if</th></tr></thead><tbody>
+  <tr><td>Budget</td><td class="n">${B0(r.bc.budget)}</td><td class="n"><b>${B0(r.budget)}</b> <span class="xs ${r.budget>r.bc.budget?'':'mut'}">(${r.budget>=r.bc.budget?'+':''}${B0(r.budget-r.bc.budget)})</span></td></tr>
+  <tr><td>Saved by departure</td><td class="n">${B0(r.bc.proj)}</td><td class="n">${B0(r.proj)}</td></tr><tr><td>Gap</td><td class="n">${B0(r.bc.gap)}</td><td class="n"><b>${B0(r.gap)}</b></td></tr>
+  <tr><td>Affordable from</td><td class="n">${dd(r.bc.earliest)}</td><td class="n">${dd(r.earliest)}</td></tr><tr><td>Extra per month</td><td class="n">${typeof r.bc.addM==='number'?B0(r.bc.addM):'n/a'}</td><td class="n">${typeof r.addM==='number'?B0(r.addM):'n/a'}</td></tr></tbody></table></div></div>`).join('')||`<div class="card"><p class="mut" style="margin:0">No what-ifs yet.${canW?' Try "Hotels 20% dearer" or "Leave in June instead".':''}</p></div>`}</section>
+ <p class="xs mut" style="margin-top:14px">How it works: changing the number of days scales hotels, food, transport and activities; flights, visas and insurance stay the same. An exchange-rate change applies to the share of the budget priced in foreign currencies.</p>`;
 }
-
 function vSettings(){
  const s=S();
- return `<h2>Settings & Exchange Rates</h2><p class="note">Base currency BHD. Rates are entered by hand: 1 unit of foreign currency = X BHD.</p>
- <div class="card"><div class="form">${fld('p1Name','Partner 1 name')}${fld('p2Name','Partner 2 name')}${fld('travellers','Default travellers','num')}${fld('asOf','Planning as-of date','date','', 'Blank = today')}
- ${fld('p1Day','Partner 1 contribution day (1-28)','num')}${fld('p2Day','Partner 2 contribution day (1-28)','num')}${fld('allowOnDep','Count a contribution on the departure day?','sel',['No','Yes'])}
- ${fld('emergPct','Suggested emergency allowance %','num')}${fld('defBuffer','Default savings buffer (BHD)','num')}${fld('alloc','Split of extra saving','sel',PREFS)}${fld('customP1','Custom: Partner 1 share %','num')}</div>
- <p class="note">Next expected contributions: ${PN('p1')} ${fd(firstDate(s.p1Day))}, ${PN('p2')} ${fd(firstDate(s.p2Day))}. Forecasts count only contributions after ${fd(asOf())}; earlier ones belong in Transactions.</p></div>
- <section><h3>Currencies</h3>${grid('currencies',ord(st.currencies),[{k:'code',l:'Code',w:5},{k:'name',l:'Name',w:12},{k:'rate',l:'Rate to BHD',t:'num',w:8},{k:'updated',l:'Last updated',t:'date',w:9},{k:'notes',l:'Notes',w:14},{t:'calc',l:'Status',f:c=>pill(curStatus(c))}],{add:'Add currency',empty:'No currencies yet.'})}</section>
- <section class="grid2"><div class="card"><h3>Budget categories (fixed)</h3><p class="note" style="margin-top:0">${CATS.map(c=>esc(c)+(DUR.has(c)?' ·&nbsp;scales&nbsp;with&nbsp;days':'')).join('<br>')}</p></div><div class="card"><h3>Lists</h3><p class="note" style="margin-top:0">Trip status: ${STATUSES.join(', ')}<br>Transaction types: Contribution, Withdrawal<br>Contribution split: ${PREFS.join(', ')}<br>Public holidays are on the Affordability tab.</p></div></section>`;
-}
-function vGuide(){
- const G=[['Who sees what','Anyone with the link can view the plan, live, without an account. Only the owner can edit, after tapping Sign in to edit. The test inputs on the Affordability tab work for everyone and stay on their own device.'],
- ['First setup','Settings: partner names and the day each of you contributes. Add exchange rates for every currency you will use.'],
- ['Opening savings','Savings tab, section A: the date and each partner\'s balance. It is your starting point, so never add it again as a transaction.'],
- ['New trip proposal','Trip Portfolio → Add trip proposal. Give it an ID, name, status and dates, or pick a travel window. Several Japan proposals can sit side by side.'],
- ['Countries and cities','Pick the trip at the top, then Budget Builder: add countries with their currency, then cities with arrival and departure dates.'],
- ['City budgets','Budget lines: trip-level costs (international flights, insurance, emergencies) leave Country and City blank; visas and domestic flights pick a country; hotels, food and activities pick a city. Use Qty × Unit cost or a total.'],
- ['Exchange rates','Settings → Currencies. A missing rate turns the trip to "Check budget" until it is filled.'],
- ['Monthly contributions','Savings section B: each partner\'s expected amount. Record actual payments and withdrawals in Transactions, always as positive amounts.'],
- ['Allocating savings','Savings section F reserves money for one trip. That money counts only for that trip; unallocated money counts for every proposal.'],
- ['Departure date and holidays','Enter dates on the trip row, or add a public holiday period on the Affordability tab and pick it as the trip\'s travel window.'],
- ['Is it affordable?','Affordability tab: the verdict, 14 calculations, plain answers and three scenarios. Extra monthly savings are split by the rule you choose: one partner, equal, proportional or a custom %.'],
- ['What-if','Add scenario rows to test flights, hotels, exchange rates, days, emergency allowance, departure, contributions, a one-time payment or another destination mix.'],
- ['Choosing the trip','Compare on the Dashboard, then set your choice to Selected on the Trip Portfolio. The other proposals stay saved.']];
- return `<div class="guide"><h2>How to use the planner</h2>${G.map(([a,b])=>`<h3 style="margin-top:20px">${esc(a)}</h3><p>${esc(b)}</p>`).join('')}</div>`;
+ const fld=(k,l,t='text',opts,hint='')=>{const v=s[k]??'';const at=`id="s_${k}" data-set="${k}" data-t="${t}"${canW?'':' disabled'}`;return `<div class="fld"><label for="s_${k}">${l}</label>${t==='sel'?`<select ${at}>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input type="${t==='num'?'number':t}" ${t==='num'?'step="any" inputmode="decimal"':''} value="${esc(v)}" ${at}>`}${hint?`<div class="hint">${hint}</div>`:''}</div>`};
+ return `<h1>Settings</h1>
+ <section class="card"><h3 style="margin-bottom:12px">You two</h3><div class="two">${fld('p1Name','Partner 1 name')}${fld('p2Name','Partner 2 name')}${fld('travellers','Usual number of travellers','num')}${fld('alloc','When you need to save more, split the extra','sel',PREFS)}${fld('customP1','Custom split: Partner 1 share %','num')}${fld('defBuffer','Default extra buffer per trip (BHD)','num')}${fld('emergPct','Suggested emergency allowance %','num')}${fld('allowOnDep','Count a saving that falls on the departure day?','sel',['No','Yes'])}${fld('asOf','Calculate as of a different date','date','','Leave blank to use today.')}</div></section>
+ <section><div class="sec-h"><div><h2>Currencies</h2><p class="mut sm" style="margin:2px 0 0">1 unit of the currency = how many BHD. Gulf currencies are pegged; update the others before you budget.</p></div>${canW?'<button class="btn sm" data-act="cur">+ Add currency</button>':''}</div>
+ <div class="scroll"><table><thead><tr><th>Code</th><th>Name</th><th class="n">1 unit = BHD</th><th>Updated</th></tr></thead><tbody>${ord(st.currencies).map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${esc(c.name||'')}</td><td class="n tbl-in">${canW&&c.code!=='BHD'?`<input type="number" step="any" inputmode="decimal" value="${esc(c.rate??'')}" data-rate="${esc(c.id)}" aria-label="${esc(c.code)} rate" style="max-width:9em;text-align:right">`:(rate(c.code)??'<span style="color:var(--bad)">missing</span>')}</td><td class="mut">${c.updated?fd(pd(c.updated)):'–'}${canW?` · <a href="#" data-edit-cur="${esc(c.id)}">edit</a>`:''}</td></tr>`).join('')}</tbody></table></div></section>
+ <section><div class="sec-h"><div><h2>Holidays & leave</h2><p class="mut sm" style="margin:2px 0 0">Periods you might travel in. Pick one as a trip's travel window.</p></div>${canW?'<button class="btn sm" data-act="hol">+ Add period</button>':''}</div>
+ <div class="items">${ord(st.holidays).map(h=>`<div class="item ${canW?'ed':''}" ${canW?`data-edit-hol="${esc(h.id)}" role="button" tabindex="0"`:''}><i class="cdot" style="background:#0f8a7e"></i><div><div>${esc(h.name)}</div><div class="sub">${fd(pd(h.start))} – ${fd(pd(h.end))}${h.notes?' · '+esc(h.notes):''}</div></div><div class="sub">${pd(h.start)&&pd(h.end)?Math.round((pd(h.end)-pd(h.start))/864e5)+1+' days':''}</div></div>`).join('')||'<div class="empty">No periods yet.</div>'}</div></section>
+ <section class="card help"><h3>How the planner works</h3>
+ <p><b>Trips</b> are proposals. Keep several, even for the same place; duplicate one to try a longer version. Mark the one you choose as Selected.</p>
+ <p><b>Route.</b> Inside a trip add countries, then cities with their dates. Whole-trip costs (international flights, insurance, emergencies) sit at the top; country-wide costs (visa, domestic flights, rail passes) inside the country; everything else inside each city. Every cost is counted once.</p>
+ <p><b>Savings.</b> Your opening balances are the starting point. Add each contribution or withdrawal as it happens. The monthly plan drives the forecast, counting only savings expected before departure.</p>
+ <p><b>Affordability.</b> Each trip compares what you'll have saved by its departure with its cost plus buffer, and tells you the extra per month, split between you, or the one-time top-up that closes the gap.</p>
+ <p><b>Sharing.</b> Anyone with the link can view. Only the owner's Google account can edit.</p></section>`;
 }
 
-/* ---------- render ---------- */
-const V={dashboard:vDashboard,trips:vTrips,budget:vBudget,savings:vSavings,afford:vAfford,whatif:vWhatif,settings:vSettings,guide:vGuide};
-let rT=0;
-function sched(force){clearTimeout(rT);rT=setTimeout(()=>render(force),30)}
+/* ---------- render & routing ---------- */
+const NAV=[['home','Trips','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['compare','Compare','M5 20V10M12 20V4M19 20v-7'],['savings','Savings','M4 7h16v12H4zM4 7l2-3h12l2 3M16 13h2'],['whatif','What if','M12 3a6 6 0 0 1 3 11.2V17H9v-2.8A6 6 0 0 1 12 3zM10 21h4'],['settings','Settings','M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2']];
+let route={v:'home',id:''};
+function parseHash(){const h=location.hash.slice(1)||'home',[v,id]=h.split('/');route={v:['home','trip','city','country','compare','savings','whatif','settings'].includes(v)?v:'home',id:id||''}}
+let rT=0;const sched=()=>{clearTimeout(rT);rT=setTimeout(()=>render(),40)};
 function render(force){
  const ae=document.activeElement,view=$('#view');
- if(!force&&ae&&view.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&ae.type!=='button'){pending=true;return}
+ if(!force&&(SH||(ae&&view.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))){pending=true;return}
  pending=false;
- $('#nav').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" class="${k===tab?'on':''}">${l}</a>`).join('');
- const ts=trips(),t=selTrip();
- $('#tripSel').innerHTML=ts.length?ts.map(x=>`<option value="${esc(x.id)}"${x.id===t?.id?' selected':''}>${esc((x.code?x.code+' · ':'')+(x.name||'Untitled'))}${x.status==='Selected'?' ★':''}</option>`).join(''):'<option>No trips yet</option>';
- $('#hdrStatus').innerHTML=t?pill(planOf(t).s1.status):'';
- $('#sub').textContent=`Shared plan · amounts in BHD · as of ${fd(asOf())}`;
+ const top=route.v==='trip'||route.v==='city'||route.v==='country'?'home':route.v;
+ const nv=NAV.map(([k,l,p])=>`<a href="#${k}" class="${k===top?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg><span>${l}</span></a>`).join('');
+ $('#navm').innerHTML=nv;$('#navd').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${k===top?'on':''}">${l}</a>`).join('');
  let html='';
- if(!db)html+='<p class="ro">The plan could not be loaded. Check your internet connection and reload.</p>';
- else if(!me)html+='<p class="note" style="margin-top:0">View only. The owner signs in to make changes; test values on the Affordability tab work for everyone and stay on your device.</p>';
- if(errMsg)html+=`<p class="ro">${esc(errMsg)}</p>`;
- if(db&&loaded.size<COLL.length+1&&!slow)html+='<p class="note">Loading the shared plan…</p>';
- if(slow&&loaded.size<COLL.length+1)html+='<p class="ro">The shared plan is taking a while to load; what you see may be incomplete.</p>';
+ if(!fs)html+='<p class="banner bad">The plan could not be loaded. Check your internet connection and reload.</p>';
+ if(errMsg)html+=`<p class="banner bad">${esc(errMsg)}</p>`;
+ if(fs&&loaded.size<COLL.length+1)html+=slow?'<p class="banner warn">Still loading. What you see may be incomplete.</p>':'<p class="mut sm">Loading your plan…</p>';
+ if(!me&&fs&&loaded.size>=COLL.length+1&&route.v==='home')html+='<p class="banner neu">View only. The sliders under "Can we afford it?" work for everyone and stay on your device.</p>';
  figs={};
- try{html+=V[tab]()}catch(e){html+=`<p class="ro">Something went wrong drawing this tab: ${esc(e.message)}</p>`}
- const y=scrollY;view.innerHTML=html;scrollTo(0,y);
+ try{html+=({home:vHome,trip:()=>vTrip(route.id),city:()=>vCity(route.id),country:()=>vCountry(route.id),compare:vCompare,savings:vSavings,whatif:vWhatif,settings:vSettings})[route.v]()}catch(e){html+=`<p class="banner bad">Something went wrong drawing this page: ${esc(e.message)}</p>`;console.error(e)}
+ view.innerHTML=html;
  ro?.disconnect();ro=new ResizeObserver(es=>es.forEach(en=>{const sv=en.target,sp=figs[sv.dataset.fig];if(sp)drawLine(sv,sp)}));
  view.querySelectorAll('svg[data-fig]').forEach(s=>ro.observe(s));
 }
-let slow=false;
-document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},0));
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]){tab=h;render(true)}});
-{const h=location.hash.slice(1);if(V[h])tab=h}
-$('#tripSel').addEventListener('change',e=>{selLocal=e.target.value;try{localStorage.setItem('tp_sel',selLocal)}catch(x){}render(true)});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!SH)render()},0));
+window.addEventListener('hashchange',()=>{parseHash();render(true);scrollTo(0,0)});
+parseHash();
 const view=$('#view');
+view.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act],[data-edit-line],[data-edit-tx],[data-edit-alloc],[data-edit-hol],[data-edit-cur],[data-edit-scen]');if(!el)return;
+ const t=route.v==='trip'?byId('trips',route.id):route.v==='city'?byId('trips',byId('countries',byId('cities',route.id)?.country)?.trip):route.v==='country'?byId('trips',byId('countries',route.id)?.trip):null;
+ if(el.dataset.editLine){const l=byId('lines',el.dataset.editLine);if(l)expenseForm({trip:l.trip,country:l.city?'':l.country,city:l.city},l);return}
+ if(el.dataset.editTx)return txForm(null,byId('txns',el.dataset.editTx));
+ if(el.dataset.editAlloc)return allocForm(byId('allocs',el.dataset.editAlloc));
+ if(el.dataset.editHol)return holForm(byId('holidays',el.dataset.editHol));
+ if(el.dataset.editCur){e.preventDefault();return curForm(byId('currencies',el.dataset.editCur))}
+ if(el.dataset.editScen)return scenForm(byId('scenarios',el.dataset.editScen));
+ const a=el.dataset.act;
+ if(a==='newTrip')return tripForm(null);
+ if(a==='editTrip')return tripForm(t);
+ if(a==='dupTrip')return duplicateTrip(t);
+ if(a==='selTrip'){for(const x of st.trips)if(x.status==='Selected')upd('trips',x.id,{status:'Shortlisted'});upd('trips',t.id,{status:'Selected'});return render(true)}
+ if(a==='addCountry')return countryForm(t,null);
+ if(a==='editCountry')return countryForm(t,byId('countries',route.id));
+ if(a==='addCity')return cityForm(t,byId('countries',el.dataset.co),null);
+ if(a==='editCity'){const ci=byId('cities',route.id);return cityForm(t,byId('countries',ci.country),ci)}
+ if(a==='addLine'){const lvl=el.dataset.lvl;if(lvl==='city'){const ci=byId('cities',route.id);return expenseForm({trip:t.id,city:ci.id})}if(lvl==='country')return expenseForm({trip:t.id,country:route.id});return expenseForm({trip:t.id})}
+ if(a==='tx')return txForm(el.dataset.type,null);
+ if(a==='alloc')return allocForm(null);
+ if(a==='plan')return planForm();
+ if(a==='hol')return holForm(null);
+ if(a==='cur')return curForm(null);
+ if(a==='scen')return scenForm(null);
+ if(a==='resetPlan'){delete pl[route.id];savePl();return render(true)}
+});
+view.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
+view.addEventListener('input',e=>{const el=e.target;if(el.dataset.pl&&el.type==='range'){el.previousElementSibling.textContent=B0(+el.value)+' BHD'}});
 view.addEventListener('change',e=>{
  const el=e.target;
- if(el.id==='sortBy'){sortBy=el.value;return render(true)}
- if(el.id==='filt'){filt=el.value;return render(true)}
- if(el.dataset.p){const t=selTrip();if(!t)return;pl[t.id]=pl[t.id]||{};const v=el.value;if(v==='')delete pl[t.id][el.dataset.p];else pl[t.id][el.dataset.p]=el.dataset.t==='num'?parseFloat(v):v;savePl();return render(true)}
- if(!el.dataset.k)return;
- let v=el.value;if(el.dataset.t==='num')v=v===''?'':parseFloat(v);if(el.dataset.k==='code'&&el.dataset.c==='currencies')v=String(v).trim().toUpperCase();
- const patch={[el.dataset.k]:v};
- if(el.dataset.c==='lines'){const l=byId('lines',el.dataset.id);if(el.dataset.k==='city'&&v){const ci=byId('cities',v);if(ci)patch.country=ci.country}if(el.dataset.k==='country'&&l?.city&&byId('cities',l.city)?.country!==v)patch.city=''}
- save(el.dataset.c,el.dataset.id,patch);
-});
-view.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.dataset.reset){delete pl[b.dataset.reset];savePl();return render(true)}
- if(b.dataset.del){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=b.dataset.del==='trips'?'Delete trip + budget?':'Confirm';setTimeout(()=>{b.classList.remove('arm');b.textContent='Delete'},4000);return}del(b.dataset.del,b.dataset.id);return}
- if(b.dataset.add){const c=b.dataset.add,t=selTrip(),d={};
-  if(c==='trips'){let k=1;while(st.trips.some(x=>x.code==='T'+String(k).padStart(2,'0')))k++;Object.assign(d,{code:'T'+String(k).padStart(2,'0'),name:'',status:'Planning'})}
-  if(c==='countries')d.trip=t?.id||'';
-  if(c==='cities'){const co=ord(st.countries.filter(x=>x.trip===t?.id));d.country=co[co.length-1]?.id||''}
-  if(c==='lines')Object.assign(d,{trip:t?.id||'',cat:''});
-  if(c==='txns')Object.assign(d,{date:iso(today()),who:'p1',type:'Contribution'});
-  if(c==='allocs')Object.assign(d,{trip:t?.id||'',date:iso(today())});
-  if(c==='scenarios')Object.assign(d,{trip:t?.id||'',name:'Scenario '+(st.scenarios.length+1)});
-  add(c,d)}
+ if(el.id==='cmpSort'){sortBy=el.value;return render(true)}
+ if(el.id==='cmpFilt'){filt=el.value;return render(true)}
+ if(el.dataset.pl){const id=route.id;pl[id]=pl[id]||{};if(el.value==='')delete pl[id][el.dataset.pl];else pl[id][el.dataset.pl]=el.type==='range'?+el.value:el.value;savePl();const y=scrollY;render(true);scrollTo(0,y);return}
+ if(el.dataset.set){let v=el.value;if(el.dataset.t==='num')v=v===''?'':parseFloat(v);upd('settings','main',{[el.dataset.set]:v});return}
+ if(el.dataset.rate){upd('currencies',el.dataset.rate,{rate:el.value===''?'':parseFloat(el.value),updated:iso(today())});return}
 });
 
+/* ---------- boot ---------- */
 render(true);
 (()=>{
- try{firebase.initializeApp(firebaseConfig);const fs=firebase.firestore();db={collection:c=>fs.collection(c),doc:p=>fs.doc(p)}}catch(e){db=null;render(true);return}
+ try{firebase.initializeApp(firebaseConfig);fs=firebase.firestore()}catch(e){fs=null;render(true);return}
  const auth=firebase.auth(),btn=$('#authBtn');
  auth.onAuthStateChanged(u=>{me=u||null;canW=!!u;errMsg='';btn.textContent=u?'Sign out':'Sign in to edit';btn.title=u?(u.email||''):'';maybeSeed();render(true)});
  btn.addEventListener('click',async()=>{if(me)return auth.signOut();const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(/popup/.test(e.code||''))auth.signInWithRedirect(p);else{errMsg='Sign-in failed ('+(e.code||'error')+').';render(true)}}});
  auth.getRedirectResult().catch(()=>{});
  const timer=setTimeout(()=>{slow=true;sched()},10000);
  const done=()=>{if(loaded.size>=COLL.length+1)clearTimeout(timer);maybeSeed()};
- const onErr=e=>{errMsg='Live updates stopped ('+(e?.code||'error')+'). Reload the page.';clearTimeout(timer);sched(true)};
- COLL.forEach(c=>db.collection(c).onSnapshot(s=>{st[c]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)loaded.add(c);done();sched()},onErr));
- db.doc('settings/main').onSnapshot(s=>{st.settingsExists=s.exists;st.settings=s.exists?{...s.data()}:{};if(!s.metadata.fromCache)loaded.add('settings');done();sched()},onErr);
+ const onErr=e=>{errMsg='Live updates stopped ('+(e?.code||'error')+'). Reload the page.';clearTimeout(timer);render(true)};
+ COLL.forEach(c=>fs.collection(c).onSnapshot(s=>{st[c]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)loaded.add(c);done();sched()},onErr));
+ fs.doc('settings/main').onSnapshot(s=>{st.settingsExists=s.exists;st.settings=s.exists?{...s.data()}:{};if(!s.metadata.fromCache)loaded.add('settings');done();sched()},onErr);
 })();
 async function maybeSeed(){
- if(seeded||!canW||!db||!loaded.has('settings')||!loaded.has('currencies')||st.settingsExists)return;seeded=true;
- try{await db.doc('settings/main').set({...DEF});st.settingsExists=true;
-  if(!st.currencies.length){const C=[['BHD','Bahraini Dinar',1,'Base currency'],['USD','US Dollar',0.376,'Fixed peg'],['SAR','Saudi Riyal',0.100267,'Pegged via USD'],['AED','UAE Dirham',0.102383,'Pegged via USD'],['QAR','Qatari Riyal',0.103297,'Pegged via USD'],['OMR','Omani Rial',0.977897,'Pegged via USD'],['KWD','Kuwaiti Dinar','','Enter rate'],['EUR','Euro','','Enter rate'],['GBP','British Pound','','Enter rate'],['JPY','Japanese Yen','','Enter rate'],['KRW','South Korean Won','','Enter rate'],['THB','Thai Baht','','Enter rate'],['MYR','Malaysian Ringgit','','Enter rate'],['TRY','Turkish Lira','','Enter rate'],['GEL','Georgian Lari','','Enter rate']];
-   for(let i=0;i<C.length;i++){const[c,n,r,no]=C[i];await db.doc('currencies/'+c).set({code:c,name:n,rate:r,updated:typeof r==='number'&&c!=='BHD'?iso(today()):'',notes:no,o:i+1})}}
+ if(seeded||!canW||!fs||!loaded.has('settings')||!loaded.has('currencies')||st.settingsExists)return;seeded=true;
+ try{await fs.doc('settings/main').set({...DEF});st.settingsExists=true;
+  if(!st.currencies.length){const C=[['BHD','Bahraini Dinar',1],['USD','US Dollar',0.376],['SAR','Saudi Riyal',0.100267],['AED','UAE Dirham',0.102383],['QAR','Qatari Riyal',0.103297],['OMR','Omani Rial',0.977897],['KWD','Kuwaiti Dinar',''],['EUR','Euro',''],['GBP','British Pound',''],['JPY','Japanese Yen',''],['KRW','South Korean Won',''],['THB','Thai Baht',''],['MYR','Malaysian Ringgit',''],['TRY','Turkish Lira',''],['GEL','Georgian Lari','']];
+   for(let i=0;i<C.length;i++){const[c,nm,r]=C[i];await fs.doc('currencies/'+c).set({code:c,name:nm,rate:r,updated:typeof r==='number'&&c!=='BHD'?iso(today()):'',o:i+1})}}
  }catch(e){seeded=false;fail(e)}
 }
 }
