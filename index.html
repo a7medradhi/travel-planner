@@ -244,11 +244,11 @@ function tripRet(t){return pd(t.ret)||pd(hol(t.window)?.end)||(()=>{const d=trip
 function share(pref,custom,p1m,p2m){return pref==='Partner 1 only'?1:pref==='Partner 2 only'?0:pref==='Equal split'?.5:pref==='Custom %'?n(custom)/100:(p1m+p2m===0?.5:p1m/(p1m+p2m))}
 function txOk(t,od,a){if(!t.date||!t.who||!t.type||!(n(t.amt)>0))return false;const d=pd(t.date);if(od&&d<od)return false;if(d>a)return false;return true}
 function sav(){
- const s=S(),a=asOf(),od=pd(s.openDate);let p1=0,p2=0,w=0;
- st.txns.forEach(t=>{if(!txOk(t,od,a))return;const v=n(t.amt);if(t.type==='Withdrawal')w+=v;else if(t.who==='p2')p2+=v;else p1+=v});
- const open=n(s.openP1)+n(s.openP2),cur=open+p1+p2-w;
+ const s=S(),a=asOf(),od=pd(s.openDate);let p1=0,p2=0,j=0,w=0,left=0;
+ st.txns.forEach(t=>{if(!txOk(t,od,a))return;const v=n(t.amt);if(t.type==='Withdrawal')w+=v;else{if(t.src==='trip')left+=v;if(t.who==='p2')p2+=v;else if(t.who==='both')j+=v;else p1+=v}});
+ const open=n(s.openP1)+n(s.openP2),cur=open+p1+p2+j-w;
  const alloc=st.allocs.filter(x=>byId('trips',x.trip)&&n(x.amt)>0).reduce((t,x)=>t+n(x.amt),0);
- return{p1,p2,w,open,cur,alloc,unalloc:cur-alloc,od};
+ return{p1,p2,j,w,left,open,cur,alloc,unalloc:cur-alloc,od};
 }
 function calc(t,o={}){
  const s=S(),sv=o.sv||sav(),ls=tripLines(t.id);
@@ -411,12 +411,19 @@ function expenseForm(ctx,l){
   onSave:async d=>{await saveRate(d.ccy||defCcy,d._rate);const p={trip:ctx.trip,country:ctx.country||(ci?ci.country:''),city:ctx.city||'',cat:d.cat,desc:d.desc||'',ccy:d.ccy||'',notes:d.notes||'',qty:d.mode==='unit'?n(d.qty):'',unit:d.mode==='unit'?n(d.unit):'',total:d.mode==='unit'?'':n(d.total)};if(isNew)add('lines',p);else upd('lines',l.id,p)},
   onDelete:isNew?null:()=>remove('lines',l.id)});
 }
-function txForm(type,tx){
- const isNew=!tx;
- openSheet({title:isNew?(type==='Withdrawal'?'Record a withdrawal':'Add a contribution'):'Edit transaction',data:tx?{...tx}:{type,who:'p1',date:iso(today())},
-  fields:[{k:'type',l:'Type',t:'seg',opts:()=>[['Contribution','Contribution'],['Withdrawal','Withdrawal']]},{k:'who',l:'Who',t:'seg',opts:()=>[['p1',S().p1Name],['p2',S().p2Name]]},{k:'amt',l:'Amount (BHD)',t:'num'},{k:'date',l:'Date',t:'date'},{k:'desc',l:'Note',ph:'Monthly saving, bonus, …'}],
+function txForm(type,tx,src){
+ const isNew=!tx,lt=(src||tx?.src)==='trip';
+ const d0=tx?{src:'saving',...tx}:{type,src:src||'saving',who:src==='trip'?'both':'p1',date:iso(today())};
+ openSheet({title:isNew?(type==='Withdrawal'?'Record a withdrawal':lt?'Money left over from a trip':'Add a contribution'):'Edit transaction',data:d0,
+  intro:isNew&&lt?'Money you didn\'t spend on a past trip, put back into travel savings. It counts toward every trip proposal.':'',
+  fields:[{k:'type',l:'Type',t:'seg',opts:()=>[['Contribution','Money in'],['Withdrawal','Money out']]},
+   {k:'src',l:'Where it came from',t:'seg',show:d=>d.type!=='Withdrawal',opts:()=>[['saving','Saving'],['trip','Left over from a trip'],['other','Bonus / other']]},
+   {k:'prevTrip',l:'Which trip?',ph:'e.g. Georgia, Sept 2026',show:d=>d.type!=='Withdrawal'&&d.src==='trip'},
+   {k:'who',l:'Whose money',t:'seg',opts:d=>[['p1',S().p1Name],['p2',S().p2Name],...(d.type!=='Withdrawal'?[['both','Both of us']]:[])],hint:d=>d.who==='both'?'Counts in your total, not in either partner\'s share.':''},
+   {k:'amt',l:'Amount (BHD)',t:'num'},{k:'date',l:'Date',t:'date'},{k:'desc',l:'Note',ph:'Optional'}],
+  onChange:(k,d)=>{if(k==='type'&&d.type==='Withdrawal'&&d.who==='both')d.who='p1';if(k==='src'&&d.src==='trip'&&isNew)d.who='both'},
   validate:d=>!(n(d.amt)>0)?'Enter an amount above zero.':!d.date?'Enter the date.':null,
-  onSave:d=>{const p={type:d.type,who:d.who,amt:n(d.amt),date:d.date,desc:d.desc||''};if(isNew)add('txns',p);else upd('txns',tx.id,p)},
+  onSave:d=>{const w_=d.type==='Withdrawal';const p={type:d.type,who:w_&&d.who==='both'?'p1':d.who,amt:n(d.amt),date:d.date,desc:d.desc||'',src:w_?'':(d.src||'saving'),prevTrip:!w_&&d.src==='trip'?(d.prevTrip||''):''};if(isNew)add('txns',p);else upd('txns',tx.id,p)},
   onDelete:isNew?null:()=>remove('txns',tx.id)});
 }
 function allocForm(a){
@@ -498,7 +505,7 @@ function itemList(ls,ctx,emptyText){
 /* ---------- views ---------- */
 function vHome(){
  const sv=sav(),s=S(),ts=trips(),sel=ts.find(t=>t.status==='Selected');
- const head=`<div class="row sp" style="align-items:end;margin-bottom:18px"><div><p class="mut sm" style="margin:0">Travel savings today</p><h1>${B(sv.cur)} <span class="mut" style="font-size:.45em;font-weight:600">BHD</span></h1><p class="mut sm" style="margin:4px 0 0">${PN('p1')} ${B(n(s.openP1)+sv.p1)} · ${PN('p2')} ${B(n(s.openP2)+sv.p2)}${sv.w?' · withdrawn '+B(sv.w):''} · saving ${B(n(s.p1Monthly)+n(s.p2Monthly))} a month</p></div>${canW?`<button class="btn pri" data-act="newTrip">+ New trip</button>`:''}</div>`;
+ const head=`<div class="row sp" style="align-items:end;margin-bottom:18px"><div><p class="mut sm" style="margin:0">Travel savings today</p><h1>${B(sv.cur)} <span class="mut" style="font-size:.45em;font-weight:600">BHD</span></h1><p class="mut sm" style="margin:4px 0 0">${PN('p1')} ${B(n(s.openP1)+sv.p1)} · ${PN('p2')} ${B(n(s.openP2)+sv.p2)}${sv.j?' · shared '+B(sv.j):''}${sv.w?' · withdrawn '+B(sv.w):''} · saving ${B(n(s.p1Monthly)+n(s.p2Monthly))} a month</p></div>${canW?`<button class="btn pri" data-act="newTrip">+ New trip</button>`:''}</div>`;
  if(!ts.length)return head+`<div class="card" style="text-align:center;padding:40px 18px"><h2>Plan your first trip</h2><p class="mut" style="max-width:46ch;margin:8px auto 18px">Add a trip proposal, build its route city by city, and see whether your savings will cover it by the date you want to leave.</p>${canW?`<div class="row" style="justify-content:center"><button class="btn" data-act="plan">Set up savings</button><button class="btn pri" data-act="newTrip">+ New trip</button></div>`:'<p class="mut sm">The owner hasn\'t added any trips yet.</p>'}</div>`;
  let feat='';
  if(sel){const P=planOf(sel),r=P.plan,sp=forecast({...P,mine:r,s2:calc(sel,{p1m:typeof r.add1==='number'?r.p1m+r.add1:r.p1m,p2m:typeof r.add2==='number'?r.p2m+r.add2:r.p2m}),s3:calc(sel,{once:r.gap||0})});
@@ -601,13 +608,13 @@ function vSavings(){
  const txs=st.txns.slice().sort((p,q_)=>String(q_.date).localeCompare(String(p.date))||n(q_.o)-n(p.o));
  const months=od?Math.max(1,mon(od,a)+1):1;
  const pcard=k=>`<div class="card"><span class="xs mut">${PN(k)}</span><div class="disp" style="font-size:26px;font-weight:800">${B(n(s[k==='p1'?'openP1':'openP2'])+sv[k])}</div><p class="sm mut" style="margin:4px 0 0">Opening ${B(n(s[k==='p1'?'openP1':'openP2']))} + saved ${B(sv[k])}<br>Plans ${B(n(s[k+'Monthly']))} a month on day ${esc(s[k+'Day']||'?')} · averaging ${B0(sv[k]/months)}</p></div>`;
- return `<div class="row sp" style="align-items:end"><div><p class="mut sm" style="margin:0">Total travel savings</p><h1>${B(sv.cur)} <span class="mut" style="font-size:.45em;font-weight:600">BHD</span></h1><p class="mut sm" style="margin:4px 0 0">${B(sv.alloc)} reserved for trips · ${B(sv.unalloc)} free for any trip${sv.w?' · '+B(sv.w)+' withdrawn':''}</p></div>
- ${canW?`<div class="row"><button class="btn" data-act="tx" data-type="Withdrawal">Withdrawal</button><button class="btn pri" data-act="tx" data-type="Contribution">+ Add contribution</button></div>`:''}</div>
+ return `<div class="row sp" style="align-items:end"><div><p class="mut sm" style="margin:0">Total travel savings</p><h1>${B(sv.cur)} <span class="mut" style="font-size:.45em;font-weight:600">BHD</span></h1><p class="mut sm" style="margin:4px 0 0">${sv.j?B(sv.j)+' shared · ':''}${sv.left?B(sv.left)+' left over from past trips · ':''}${B(sv.alloc)} reserved for trips · ${B(sv.unalloc)} free for any trip${sv.w?' · '+B(sv.w)+' withdrawn':''}</p></div>
+ ${canW?`<div class="row"><button class="btn" data-act="tx" data-type="Withdrawal">Withdrawal</button><button class="btn" data-act="tx" data-type="Contribution" data-src="trip">+ Left over from a trip</button><button class="btn pri" data-act="tx" data-type="Contribution">+ Add contribution</button></div>`:''}</div>
  ${sv.unalloc<0?'<p class="banner bad" style="margin-top:12px">Reservations are larger than your savings.</p>':''}
  <section class="two">${pcard('p1')}${pcard('p2')}</section>
  ${canW?`<p style="margin:10px 0 0"><button class="btn sm" data-act="plan">Edit opening balances & monthly plan</button></p>`:''}
  <section class="card"><h3>Savings over the last 24 months</h3>${fig('hist',{x,mark:-1,label:'Savings history',series:[{n:'Balance',c:'var(--pri)',v:bal,fill:1,w:3}]},240)}</section>
- <section class="two"><div><h3 style="margin-bottom:8px">History</h3><div class="items">${txs.map(t=>{const ok=txOk(t,od,a);return `<div class="item ${canW?'ed':''}" ${canW?`data-edit-tx="${esc(t.id)}" role="button" tabindex="0"`:''}><i class="cdot" style="background:${t.type==='Withdrawal'?'var(--bad)':t.who==='p2'?'var(--acc)':'var(--pri)'}"></i><div><div>${t.type==='Withdrawal'?'Withdrawal':'Contribution'} · ${PN(t.who)}</div><div class="sub">${fd(pd(t.date))}${t.desc?' · '+esc(t.desc):''}${ok?'':' · not counted yet'}</div></div><div class="amt" style="${t.type==='Withdrawal'?'color:var(--bad)':''}">${t.type==='Withdrawal'?'−':'+'}${B(n(t.amt))}</div></div>`}).join('')||'<div class="empty">No contributions recorded yet. Your opening balance already counts.</div>'}</div></div>
+ <section class="two"><div><h3 style="margin-bottom:8px">History</h3><div class="items">${txs.map(t=>{const ok=txOk(t,od,a);return `<div class="item ${canW?'ed':''}" ${canW?`data-edit-tx="${esc(t.id)}" role="button" tabindex="0"`:''}><i class="cdot" style="background:${t.type==='Withdrawal'?'var(--bad)':t.src==='trip'?'#e09a1c':t.who==='p2'?'var(--acc)':'var(--pri)'}"></i><div><div>${t.type==='Withdrawal'?'Withdrawal':t.src==='trip'?'Left over'+(t.prevTrip?' from '+esc(t.prevTrip):' from a trip'):t.src==='other'?'Bonus / other':'Saving'} · ${t.who==='both'?'Both':PN(t.who)}</div><div class="sub">${fd(pd(t.date))}${t.desc?' · '+esc(t.desc):''}${ok?'':' · not counted yet'}</div></div><div class="amt" style="${t.type==='Withdrawal'?'color:var(--bad)':''}">${t.type==='Withdrawal'?'−':'+'}${B(n(t.amt))}</div></div>`}).join('')||'<div class="empty">No contributions recorded yet. Your opening balance already counts.</div>'}</div></div>
  <div><div class="row sp" style="margin-bottom:8px"><h3>Reserved for trips</h3>${canW?'<button class="btn sm" data-act="alloc">+ Reserve</button>':''}</div><div class="items">${ord(st.allocs).map(al=>`<div class="item ${canW?'ed':''}" ${canW?`data-edit-alloc="${esc(al.id)}" role="button" tabindex="0"`:''}><i class="cdot" style="background:var(--acc)"></i><div><div>${esc(byId('trips',al.trip)?.name||'Deleted trip')}</div><div class="sub">${al.date?fd(pd(al.date)):''}${al.notes?' · '+esc(al.notes):''}</div></div><div class="amt">${B(n(al.amt))}</div></div>`).join('')||'<div class="empty">Nothing reserved. All savings count for every trip.</div>'}</div></div></section>`;
 }
 function scen(sc){
@@ -699,7 +706,7 @@ view.addEventListener('click',e=>{
  if(a==='addCity')return cityForm(t,byId('countries',el.dataset.co),null);
  if(a==='editCity'){const ci=byId('cities',route.id);return cityForm(t,byId('countries',ci.country),ci)}
  if(a==='addLine'){const lvl=el.dataset.lvl;if(lvl==='city'){const ci=byId('cities',route.id);return expenseForm({trip:t.id,city:ci.id})}if(lvl==='country')return expenseForm({trip:t.id,country:route.id});return expenseForm({trip:t.id})}
- if(a==='tx')return txForm(el.dataset.type,null);
+ if(a==='tx')return txForm(el.dataset.type,null,el.dataset.src);
  if(a==='alloc')return allocForm(null);
  if(a==='plan')return planForm();
  if(a==='hol')return holForm(null);
